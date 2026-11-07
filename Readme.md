@@ -65,8 +65,8 @@ database_update/
 
 | 文件 | 功能说明 | 核心函数 |
 |------|----------|----------|
-| `stock_to_mysql.py` | 股票数据单独入库脚本 | `load_stock_list()`、`get_stock_data()`、`import_stock_data()`、`create_table_if_not_exists()`、`get_last_date()` |
-| `etf_to_mysql.py` | ETF数据单独入库脚本 | `load_etf_list()`、`get_etf_data()`、`import_etf_data()`、`create_table_if_not_exists()`、`get_last_date()` |
+| `update_stockData_to_mysql.py` | 股票数据单独入库脚本 | `load_stock_list()`、`get_stock_data()`、`import_stock_data()`、`create_table_if_not_exists()`、`get_last_date()` |
+| `update_etfData_to_mysql.py` | ETF数据单独入库脚本 | `load_etf_list()`、`get_etf_data()`、`import_etf_data()`、`create_table_if_not_exists()`、`get_last_date()` |
 
 #### 运行入口
 

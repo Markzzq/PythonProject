@@ -182,7 +182,7 @@ def showAllETF(filename):
 
 
 
-# 更新数据文件 股票列表  etf列表
+# 更新数据文件 股票列表 etf列表 开放基金列表
 def fetch_etf_sina():
     """抓取沪深基金场内etf并保存在表格中  新浪"""
     etf = ak.fund_etf_category_sina(symbol="ETF基金")
@@ -221,7 +221,7 @@ def updateData():
         threading.Thread(target=fetch_etf_sina),
         threading.Thread(target=fetch_open_fund),
         threading.Thread(target=fetch_stock_a),
-        threading.Thread(target=fetch_concept_ths),
+        # threading.Thread(target=fetch_concept_ths),
     ]
     
     # 启动所有线程

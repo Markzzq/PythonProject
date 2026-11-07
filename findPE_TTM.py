@@ -446,7 +446,7 @@ def _process_one_stock(code_plain, name, img_dir, low_pct):
     return rec
 
 
-def run_all_stocks(csv_path='stock_A_list.csv', output_excel=OUTPUT_EXCEL,
+def run_all_stocks(csv_path=os.path.join(BASE_DIR, 'stock_A_list.csv'), output_excel=OUTPUT_EXCEL,
                    img_dir=IMG_DIR, low_pct=LOW_PERCENTILE, max_workers=MAX_WORKERS):
     """
     从 csv_path 读取股票列表（列: 代码/名称，代码带 sh/sz/bj 前缀），

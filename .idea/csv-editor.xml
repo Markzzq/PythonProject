@@ -17,6 +17,13 @@
             </Attribute>
           </value>
         </entry>
+        <entry key="\etf_analysis_20261011_091608.csv">
+          <value>
+            <Attribute>
+              <option name="separator" value="," />
+            </Attribute>
+          </value>
+        </entry>
         <entry key="\etf_core_list.csv">
           <value>
             <Attribute>
@@ -46,6 +53,13 @@
           </value>
         </entry>
         <entry key="\stock_core_list.csv">
+          <value>
+            <Attribute>
+              <option name="separator" value="," />
+            </Attribute>
+          </value>
+        </entry>
+        <entry key="\stock_test_list.csv">
           <value>
             <Attribute>
               <option name="separator" value="," />

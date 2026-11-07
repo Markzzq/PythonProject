@@ -865,7 +865,11 @@ def reviewETF(filename):
 if __name__ == '__main__':
 
     # getOneStock()
-    findTestTrend()
+    # findTestTrend()
+
+    # 更新数据文件 股票列表 etf列表 开放基金列表
+    utils.updateData()
+
 
     # findTrend()
     #

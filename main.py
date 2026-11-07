@@ -17,10 +17,18 @@ import numpy as np
 import pandas as pd
 import baostock as bs
 
+# 多线程
+import threading
+import os
+
+# 定义执行的文件多线程
+def run_script(script_name):
+    os.system(f'python {script_name}')
+
 import utils
 import updateDatabase
 import analyzeCoreStock
-# 股市行情数据获取和作图 -2
+# 股市行情数据获取和作图
 from Ashare import *  # 股票数据库    https://github.com/mpquant/Ashare
 from MyTT import *  # myTT麦语言工具函数指标库  https://github.com/mpquant/MyTT
 

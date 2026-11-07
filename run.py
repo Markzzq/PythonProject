@@ -11,7 +11,7 @@ def run_script(script_name):
 if __name__ == "__main__":
 
     # python队列
-    scripts = ['utils.py', 'updateDatabase.py']   # weekReview.py   'findETF.py', 'findTrend.py',
+    scripts = ['test.py', 'updateDatabase.py']   # weekReview.py   'findETF.py', 'findTrend.py',
     # 线程队列
     threads = []
 
