@@ -1,6 +1,7 @@
 import numpy as np
 import akshare as ak
 import pandas as pd
+from excel_io import save_excel
 import datetime
 import time
 
@@ -14,11 +15,11 @@ def getConceptIndexHistory():
     start_time = time.time()
 
     # 读取已有的同花顺概念列表
-    concept_list_file = 'concept_ths_list.csv'
+    concept_list_file = 'concept_ths_list.xlsx'
     print(f"正在读取概念列表文件: {concept_list_file}")
     
     try:
-        concept_name_df = pd.read_csv(concept_list_file)
+        concept_name_df = pd.read_excel(concept_list_file, dtype=str)
         print(f"成功读取 {len(concept_name_df)} 个概念")
         print(f"数据列名: {concept_name_df.columns.tolist()}")
     except Exception as e:
@@ -84,8 +85,8 @@ def getConceptIndexHistory():
             continue
 
     # 保存概念历史指数数据表
-    index_file = f"{END_DATE}_概念板块指数_近30天.csv"
-    all_concept_index.to_csv(index_file, encoding="utf-8-sig", index=False)
+    index_file = f"{END_DATE}_概念板块指数_近30天.xlsx"
+    save_excel(all_concept_index, index_file)
     print(f"\n\n概念板块指数数据已保存到 {index_file}")
     print(f"成功: {success_count} 个概念, 失败: {fail_count} 个概念")
     print(f"共包含 {len(all_concept_index)} 条记录")
@@ -101,11 +102,11 @@ def getConceptFundFlowHistory():
     start_time = time.time()
 
     # 读取已有的同花顺概念列表
-    concept_list_file = 'concept_ths_list.csv'
+    concept_list_file = 'concept_ths_list.xlsx'
     print(f"正在读取概念列表文件: {concept_list_file}")
     
     try:
-        concept_name_df = pd.read_csv(concept_list_file)
+        concept_name_df = pd.read_excel(concept_list_file, dtype=str)
         print(f"成功读取 {len(concept_name_df)} 个概念")
     except Exception as e:
         print(f"读取概念列表失败: {e}")
@@ -167,8 +168,8 @@ def getConceptFundFlowHistory():
             continue
 
     # 保存概念资金流向历史数据表
-    fund_flow_file = f"{END_DATE}_概念资金流向_近30天.csv"
-    all_concept_fund_flow.to_csv(fund_flow_file, encoding="utf-8-sig", index=False)
+    fund_flow_file = f"{END_DATE}_概念资金流向_近30天.xlsx"
+    save_excel(all_concept_fund_flow, fund_flow_file)
     print(f"\n\n概念资金流向数据已保存到 {fund_flow_file}")
     print(f"成功: {success_count} 个概念, 失败: {fail_count} 个概念")
     print(f"共包含 {len(all_concept_fund_flow)} 条记录")

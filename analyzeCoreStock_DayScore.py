@@ -9,6 +9,7 @@
 """
 
 import pandas as pd
+from excel_io import save_excel
 import numpy as np
 import datetime
 import warnings
@@ -378,14 +379,14 @@ def analyze_stock(df):
 
 
 def load_core_stock_list():
-    csv_path = 'stock_core_list.csv'
+    csv_path = 'stock_core_list.xlsx'
     if not os.path.exists(csv_path):
         print(f"错误: 未找到股票列表文件 {csv_path}")
         return []
     
-    df = pd.read_csv(csv_path)
+    df = pd.read_excel(csv_path, dtype=str)
     if '代码' not in df.columns:
-        print("错误: CSV文件缺少'代码'列")
+        print("错误: 列表文件缺少'代码'列")
         return []
     
     stock_codes = df['代码'].tolist()
@@ -412,7 +413,7 @@ def analyze_all_stocks():
             conn.close()
             return
         
-        print(f"从 stock_core_list.csv 加载了 {len(core_stock_codes)} 个股票")
+        print(f"从 stock_core_list.xlsx 加载了 {len(core_stock_codes)} 个股票")
         
         tables = get_all_stock_tables(conn)
         print(f"数据库中共有 {len(tables)} 个股票数据表")
@@ -485,8 +486,8 @@ def analyze_all_stocks():
         print(df_summary.to_string(index=False))
         
         timestamp = datetime.datetime.now().strftime('%Y%m%d_%H%M%S')
-        filename = f"stock_analysis_{timestamp}.csv"
-        df_csv.to_csv(filename, encoding='utf-8-sig', index=False)
+        filename = f"stock_analysis_{timestamp}.xlsx"
+        save_excel(df_csv, filename)
         print(f"\n分析结果已保存至: {filename}")
         
         print("\n" + "=" * 70)

@@ -1,4 +1,4 @@
-# 项目文件结构与功能说明
+﻿# 项目文件结构与功能说明
 
 ---
 
@@ -33,12 +33,12 @@
 
 | 函数 | 功能说明 | 输出文件 |
 |------|----------|----------|
-| `fetch_etf_sina()` | 抓取沪深场内ETF列表（新浪） | `etf_A_list.csv` |
-| `fetch_etf_em()` | 抓取沪深ETF列表（东方财富） | `etf_em_list.csv` |
-| `fetch_open_fund()` | 抓取开放式基金列表 | `etf_open_list.csv` |
-| `fetch_stock_a()` | 抓取A股股票列表（同花顺） | `stock_A_list.csv` |
-| `fetch_concept_ths()` | 抓取同花顺概念板块名单 | `concept_ths_list.csv` |
-| `fetch_concept_em()` | 抓取东方财富概念板块名单 | `concept_em_list.csv` |
+| `fetch_etf_sina()` | 抓取沪深场内ETF列表（新浪） | `etf_A_list.xlsx` |
+| `fetch_etf_em()` | 抓取沪深ETF列表（东方财富） | `etf_em_list.xlsx` |
+| `fetch_open_fund()` | 抓取开放式基金列表 | `etf_open_list.xlsx` |
+| `fetch_stock_a()` | 抓取A股股票列表（同花顺） | `stock_A_list.xlsx` |
+| `fetch_concept_ths()` | 抓取同花顺概念板块名单 | `concept_ths_list.xlsx` |
+| `fetch_concept_em()` | 抓取东方财富概念板块名单 | `concept_em_list.xlsx` |
 | `updateData()` | 多线程并行更新所有数据列表 | 上述所有CSV文件 |
 
 ### 2.2 数据库入库更新
@@ -94,13 +94,13 @@ database_update/
 
 | 文件 | 数据内容 | 更新来源 |
 |------|----------|----------|
-| `etf_A_list.csv` | 场内ETF基金列表 | `utils.fetch_etf_sina()` |
-| `etf_open_list.csv` | 开放式基金列表 | `utils.fetch_open_fund()` |
-| `etf_core_list.csv` | 场内行业ETF核心列表 | 人工筛选或自动生成 |
-| `stock_A_list.csv` | A股股票列表 | `utils.fetch_stock_a()` |
-| `core_stock_list.csv` | A股核心股票列表 | 人工筛选或自动生成 |
-| `concept_ths_list.csv` | 概念板块名单（同花顺） | `utils.fetch_concept_ths()` |
-| `concept_em_list.csv` | 概念板块名单（东方财富） | `utils.fetch_concept_em()` |
+| `etf_A_list.xlsx` | 场内ETF基金列表 | `utils.fetch_etf_sina()` |
+| `etf_open_list.xlsx` | 开放式基金列表 | `utils.fetch_open_fund()` |
+| `etf_core_list.xlsx` | 场内行业ETF核心列表 | 人工筛选或自动生成 |
+| `stock_A_list.xlsx` | A股股票列表 | `utils.fetch_stock_a()` |
+| `core_stock_list.xlsx` | A股核心股票列表 | 人工筛选或自动生成 |
+| `concept_ths_list.xlsx` | 概念板块名单（同花顺） | `utils.fetch_concept_ths()` |
+| `concept_em_list.xlsx` | 概念板块名单（东方财富） | `utils.fetch_concept_em()` |
 
 #### 在线数据接口
 
@@ -192,7 +192,7 @@ database_update/
 | 文件 | 功能说明 | 核心函数 |
 |------|----------|----------|
 | `findPE_TTM.py` | 基于PE的估值模型：A股动态市盈率TTM按日计算与历史百分位筛选，多线程并行，低于15%分位自动存图。输出 `pe_ttm_summary.xlsx` + `pe_ttm_low_percentile/`（低分位PE日线HTML图） | `calc_pe_ttm(code)`（按日计算PE_TTM）、`calc_pe_stats()`（历史高低+百分位）、`plot_pe_ttm()`（画图/存HTML）、`calc_and_plot_pe_ttm()`（单只一步到位）、`run_all_stocks()`（批量入口，多线程） |
-| `findFCF.py` | 基于巴菲特DCF的估值模型：自由现金流连续5年为正的公司筛选，输出各年FCF与CAGR。FCF口径 = 经营现金流净额 − 资本支出 + 处置长期资产回收 − 并购净支出（单位万元）。输出 `stock_FCF_list.csv` | `_with_market(code)`（补市场前缀）、`calc_fcf_annual(code, n_years)`（年度FCF计算）、`check_fcf_positive()`（连续为正判断+CAGR）、`run_fcf_screen()`（批量入口，多线程） |
+| `findFCF.py` | 基于巴菲特DCF的估值模型：自由现金流连续5年为正的公司筛选，输出各年FCF与CAGR。FCF口径 = 经营现金流净额 − 资本支出 + 处置长期资产回收 − 并购净支出（单位万元）。输出 `stock_FCF_list.xlsx` | `_with_market(code)`（补市场前缀）、`calc_fcf_annual(code, n_years)`（年度FCF计算）、`check_fcf_positive()`（连续为正判断+CAGR）、`run_fcf_screen()`（批量入口，多线程） |
 
 #### 综合分析入口
 
@@ -265,8 +265,8 @@ database_update/
 |--------|--------|------|
 | ETF_START_DATE | 2025-01-01 | ETF数据起始日期 |
 | STOCK_START_DATE | 2026-01-01 | 股票数据起始日期 |
-| ETF_LIST_FILE | etf_core_list.csv | ETF列表文件 |
-| STOCK_LIST_FILE | stock_A_list.csv | 股票列表文件 |
+| ETF_LIST_FILE | etf_core_list.xlsx | ETF列表文件 |
+| STOCK_LIST_FILE | stock_A_list.xlsx | 股票列表文件 |
 
 ---
 

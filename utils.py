@@ -104,9 +104,16 @@ def cal_ADR(close, N=10):
 
 
 # 读取股票列表 并在网页中全部显示出来
+def _read_list_file(filename):
+    """按扩展名读取列表文件（.xlsx 用 Excel 引擎，其余按 CSV）。"""
+    if str(filename).lower().endswith(('.xlsx', '.xls')):
+        return pd.read_excel(filename, dtype=str)
+    return pd.read_csv(filename)
+
+
 def showAllStock(filename):
     # 读取股票列表
-    df_list = pd.read_csv(filename)
+    df_list = _read_list_file(filename)
     df_stock = df_list[['stock', 'name']]
 
     START_DATE = '20250313'
@@ -155,7 +162,7 @@ def showOneETF(code):
 # 读取备选列表里的基金并展示出来
 def showAllETF(filename):
     # 读取ETF列表
-    df_etf_list = pd.read_csv(filename)
+    df_etf_list = _read_list_file(filename)
     df_etf = df_etf_list[['代码', '名称']]
 
     for row_index, row in df_etf.iterrows():
@@ -183,37 +190,48 @@ def showAllETF(filename):
 
 
 # 更新数据文件 股票列表 etf列表 开放基金列表
+# 统一输出 .xlsx：代码列按文本写入，Excel 直接打开即可看到完整代码（00/0 开头不丢）
+from excel_io import CODE_COLS, save_excel, suppress_text_number_warning
+
+
+def save_list_excel(df, filename):
+    """把列表写入 xlsx（代码列文本化、无绿色提示），并粗略设置列宽。"""
+    save_excel(df, filename)
+    return filename
+
+
 def fetch_etf_sina():
     """抓取沪深基金场内etf并保存在表格中  新浪"""
     etf = ak.fund_etf_category_sina(symbol="ETF基金")
-    etf.to_csv("etf_A_list.csv", encoding='utf-8-sig')
+    save_list_excel(etf, "etf_A_list.xlsx")
 
 def fetch_etf_em():
     """抓取沪深基金etf并保存在表格中  东财"""
     # 东财接口好像暂时连不上了
     etf = ak.fund_etf_spot_em()
-    etf.to_csv("etf_em_list.csv", encoding='utf-8-sig')
+    save_list_excel(etf, "etf_em_list.xlsx")
 
 def fetch_open_fund():
     """抓取所有开放式基金数据 并保存在表格中  东财"""
     fund_open_fund_rank_em_df = ak.fund_open_fund_rank_em(symbol="全部")
-    fund_open_fund_rank_em_df.to_csv("etf_open_list.csv", encoding='utf-8-sig')
+    # index=False：不再写入 pandas 自带的行索引，避免与数据里的“序号”列重复
+    save_list_excel(fund_open_fund_rank_em_df, "etf_open_list.xlsx")
 
 def fetch_stock_a():
     """A 股上市公司的实时行情数据，抓取股票列表  同花顺"""
     stock_zh_a_spot_df = ak.stock_zh_a_spot()
-    stock_zh_a_spot_df.to_csv("stock_A_list.csv", encoding='utf-8-sig')
+    save_list_excel(stock_zh_a_spot_df, "stock_A_list.xlsx")
 
 def fetch_concept_ths():
     """同花顺-所有 A 股的板块概念名单 题材概念  同花顺"""
     concept_zh_a_spot_df = ak.stock_board_concept_name_ths()
-    concept_zh_a_spot_df.to_csv("concept_ths_list.csv", encoding='utf-8-sig')
+    save_list_excel(concept_zh_a_spot_df, "concept_ths_list.xlsx")
 
 def fetch_concept_em():
     """东方财富-所有 A 股的板块概念名单 题材概念"""
     # 东财接口好像暂时连不上了
     concept_em_df = ak.stock_board_concept_name_em()
-    concept_em_df.to_csv("concept_em_list.csv", encoding='utf-8-sig')
+    save_list_excel(concept_em_df, "concept_em_list.xlsx")
 
 def updateData():
     # 创建线程

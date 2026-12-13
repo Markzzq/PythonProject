@@ -1,4 +1,5 @@
 import pandas as pd
+from excel_io import save_excel
 import baostock as bs
 
 """
@@ -32,9 +33,9 @@ def get(code, start_date, end_date):
         data_list.append(rs.get_row_data())
     result = pd.DataFrame(data_list, columns=rs.fields)
 
-    #### 结果集输出到csv文件 ####
-    file_name = f"{code}_history_k_data.csv"
-    result.to_csv(file_name, encoding="utf-8-sig", index=False)
+    #### 结果集输出到xlsx文件 ####
+    file_name = f"{code}_history_k_data.xlsx"
+    save_excel(result, file_name)
     print(result)
 
     #### 登出系统 ####

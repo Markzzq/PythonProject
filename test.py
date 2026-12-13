@@ -1,6 +1,7 @@
 import numpy as np
 import akshare as ak
 import pandas as pd
+from excel_io import save_excel
 import datetime
 import time
 import utils
@@ -141,7 +142,7 @@ def findTestTrend():
     start_time = time.time()
 
     # 读取股票列表
-    df_stock_list = pd.read_csv('stock_A_list.csv')
+    df_stock_list = pd.read_excel('stock_A_list.xlsx', dtype=str)
     df_stock = df_stock_list[['代码', '名称']][282:]
 
     dfResult = pd.DataFrame(data=None, columns=['stock', 'name', 'open', 'close', 'pctChg', 'turn', 'bias', '题材'])
@@ -434,12 +435,12 @@ def findTestTrend():
 
     print(dfResult)
 
-    #### 结果集输出到csv文件 ####
-    file_name = f"{END_DATE}_test.csv"
-    file_name1 = f"{END_DATE}_test1.csv"
+    #### 结果集输出到xlsx文件 ####
+    file_name = f"{END_DATE}_test.xlsx"
+    file_name1 = f"{END_DATE}_test1.xlsx"
 
-    dfResult.to_csv(file_name, encoding="utf-8-sig", index=False)
-    dfTest.to_csv(file_name1, encoding="utf-8-sig", index=False)
+    save_excel(dfResult, file_name)
+    save_excel(dfTest, file_name1)
 
     #### 登出系统 ####
     bs.logout()
@@ -459,7 +460,7 @@ def findTrend():
     start_time = time.time()
 
     # 读取股票列表
-    df_stock_list = pd.read_csv('stock_A_list.csv')
+    df_stock_list = pd.read_excel('stock_A_list.xlsx', dtype=str)
     df_stock = df_stock_list[['代码', '名称']][266:]
 
     dfResult = pd.DataFrame(data=None, columns=['stock', 'name', 'OPEN', 'CLOSE', 'pctChg', 'turn', 'bias', 'obv1', 'obv2'])
@@ -681,11 +682,11 @@ def findTrend():
 
     print(dfResult)
 
-    #### 结果集输出到csv文件 ####
-    file_name = f"{END_DATE}_fffff.csv"
+    #### 结果集输出到xlsx文件 ####
+    file_name = f"{END_DATE}_fffff.xlsx"
 
     #dfResult.to_csv(file_name, encoding="gbk", index=False)
-    dfResult.to_csv(file_name, encoding="utf-8-sig", index=False)
+    save_excel(dfResult, file_name)
 
     #### 登出系统 ####
     bs.logout()
@@ -709,7 +710,7 @@ def reviewETF(filename):
     # END_DATE = datetime.datetime.now().strftime('%Y-%m-%d')
 
 
-    df_etf_list = pd.read_csv(filename)
+    df_etf_list = pd.read_excel(filename, dtype=str)
     df_etf = df_etf_list[['代码', '名称']]
 
     # anyData = {'stock': '00', 'name': 'name', 'OPEN': 'open', 'CLOSE': 'close', 'pctChg': 'pctChg', 'turn': 'turn', 'bias': 'ma5bias'}
@@ -840,12 +841,12 @@ def reviewETF(filename):
     print(f"reviewETF运行时间：{end_time - start_time}秒")
 
     #### 结果集输出到csv文件 ####
-    file_name = f"{END_DATE}_reviewETF.csv"
+    file_name = f"{END_DATE}_reviewETF.xlsx"
     # top_name = f"{END_DATE}_TopETF.csv"
     # reverse_name = f"{END_DATE}_ReverseETF.csv"
 
 
-    dfResult.to_csv(file_name, encoding="utf-8-sig", index=False)
+    save_excel(dfResult, file_name)
     # dfTop.to_csv(top_name, encoding="utf-8-sig", index=False)
     # dfReverse.to_csv(reverse_name, encoding="utf-8-sig", index=False)
 

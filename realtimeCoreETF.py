@@ -173,8 +173,8 @@ def monitor_etf_deviation():
     print(f"{'='*60}")
 
     try:
-        csv_path = get_resource_path('etf_core_list.csv')
-        df_etf_list = pd.read_csv(csv_path, encoding='utf-8-sig')
+        csv_path = get_resource_path('etf_core_list.xlsx')
+        df_etf_list = pd.read_excel(csv_path, dtype=str)
         df_etf = df_etf_list[['代码', '名称']]
     except Exception as e:
         print(f"读取 ETF 列表失败: {e}")

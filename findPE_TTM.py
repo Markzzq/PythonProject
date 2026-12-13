@@ -11,6 +11,7 @@
 
 import numpy as np
 import pandas as pd
+from excel_io import save_excel
 import akshare as ak
 import datetime
 import time
@@ -393,7 +394,7 @@ def calc_pe_stats(df_pe):
 
 
 # ============================================================
-# 批量执行：读取 stock_A_list.csv，逐只计算并汇总到 Excel
+# 批量执行：读取 stock_A_list.xlsx，逐只计算并汇总到 Excel
 # ============================================================
 LOW_PERCENTILE = 15   # 低于该百分位则保存图片
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))   # 脚本所在目录（工程当前目录）
@@ -446,7 +447,7 @@ def _process_one_stock(code_plain, name, img_dir, low_pct):
     return rec
 
 
-def run_all_stocks(csv_path=os.path.join(BASE_DIR, 'stock_A_list.csv'), output_excel=OUTPUT_EXCEL,
+def run_all_stocks(csv_path=os.path.join(BASE_DIR, 'stock_A_list.xlsx'), output_excel=OUTPUT_EXCEL,
                    img_dir=IMG_DIR, low_pct=LOW_PERCENTILE, max_workers=MAX_WORKERS):
     """
     从 csv_path 读取股票列表（列: 代码/名称，代码带 sh/sz/bj 前缀），
@@ -456,7 +457,7 @@ def run_all_stocks(csv_path=os.path.join(BASE_DIR, 'stock_A_list.csv'), output_e
     - 当前 PE_TTM 为负（TTM净利润为负）的股票: 直接跳过，不计入汇总
     - 每只股票一行数据，每完成50只落盘一次防中断丢失
     """
-    df_list = pd.read_csv(csv_path, encoding='utf-8-sig')
+    df_list = pd.read_excel(csv_path, dtype=str)
     os.makedirs(img_dir, exist_ok=True)
 
     # 组装任务列表（bj 开头的北交所股票直接跳过不处理）
@@ -503,14 +504,14 @@ def run_all_stocks(csv_path=os.path.join(BASE_DIR, 'stock_A_list.csv'), output_e
             # （先写临时文件再替换，避免中途被打断产生损坏的 xlsx）
             if done % 50 == 0:
                 tmp = output_excel + '.tmp.xlsx'
-                pd.DataFrame(results).to_excel(tmp, index=False)
+                save_excel(pd.DataFrame(results), tmp)
                 os.replace(tmp, output_excel)
                 print(f'[checkpoint] 已完成 {done}/{total}，中间结果已写入 {output_excel}')
 
     # 最后统一输出
     df_out = pd.DataFrame(results)
     tmp = output_excel + '.tmp.xlsx'
-    df_out.to_excel(tmp, index=False)
+    save_excel(df_out, tmp)
     os.replace(tmp, output_excel)
     print(f'\n===== 全部完成，汇总已保存: {output_excel}  共 {len(df_out)} 行 =====')
     print(f'===== 跳过统计: {skipped} 只 bj 北交所股票，{skipped_pe} 只当前PE为负（净利润为负） =====')
@@ -521,7 +522,7 @@ def run_all_stocks(csv_path=os.path.join(BASE_DIR, 'stock_A_list.csv'), output_e
 # 测试入口
 # ============================================================
 if __name__ == '__main__':
-    # 批量: 从 stock_A_list.csv 读取股票列表依次执行
+    # 批量: 从 stock_A_list.xlsx 读取股票列表依次执行
     # 画图弹窗已注释掉，仅对百分位<15%的股票保存图片到 pe_ttm_low_percentile 文件夹
     df_out = run_all_stocks()
 

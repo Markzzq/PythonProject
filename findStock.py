@@ -1,6 +1,7 @@
 import numpy as np
 import akshare as ak
 import pandas as pd
+from excel_io import save_excel
 import datetime
 import time
 import schedule
@@ -21,7 +22,7 @@ def stockSearch(filename):
     start_time = time.time()
 
     # 读取股票列表   294以前是北交所
-    df_stock_list = pd.read_csv(filename)
+    df_stock_list = pd.read_excel(filename, dtype=str)
     df_stock = df_stock_list[['代码', '名称']]
 
     # dfResult = pd.DataFrame(data=None, columns=['stock', 'name', 'open', 'close', 'pctChg', 'turn', 'bias', '题材'])
@@ -296,21 +297,21 @@ def stockSearch(filename):
     # print(dfResult)
 
     #### 结果集输出到csv文件 ####
-    file_GoodTrend = f"{END_DATE}_Stock_Good.csv"
-    file_Reverse = f"{END_DATE}_Stock_Reverse.csv"
-    file_FG = f"{END_DATE}_Stock_FG.csv"
+    file_GoodTrend = f"{END_DATE}_Stock_Good.xlsx"
+    file_Reverse = f"{END_DATE}_Stock_Reverse.xlsx"
+    file_FG = f"{END_DATE}_Stock_FG.xlsx"
 
-    file_StockPool = f"stock_pool.csv"
+    file_StockPool = f"stock_pool.xlsx"
 
 
 
 
     #dfResult.to_csv(file_name, encoding="gbk", index=False)
-    dfGoodTrendStock.to_csv(file_GoodTrend, encoding="utf-8-sig", index=False)
-    dfReverseStock.to_csv(file_Reverse, encoding="utf-8-sig", index=False)
+    save_excel(dfGoodTrendStock, file_GoodTrend)
+    save_excel(dfReverseStock, file_Reverse)
     # dfFgStock.to_csv(file_FG, encoding="utf-8-sig", index=False)
 
-    dfStockPool.to_csv(file_StockPool, encoding="utf-8-sig", index=False)
+    save_excel(dfStockPool, file_StockPool)
 
 
     #### 登出系统 ####
@@ -322,4 +323,4 @@ def stockSearch(filename):
 
 if __name__ == '__main__':
 
-    stockSearch('stock_A_list.csv')
+    stockSearch('stock_A_list.xlsx')

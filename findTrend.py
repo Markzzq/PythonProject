@@ -1,6 +1,7 @@
 import numpy as np
 import akshare as ak
 import pandas as pd
+from excel_io import save_excel
 import datetime
 import time
 import utils
@@ -505,7 +506,7 @@ def get_signal(total_score):
 def findGoodTrend(filename):
     start_time = time.time()
 
-    df_etf_list = pd.read_csv(filename)
+    df_etf_list = pd.read_excel(filename, dtype=str)
     df_etf = df_etf_list[['代码', '名称']]
 
     dfDailyScore = pd.DataFrame(data=None, columns=['代码', '名称', '综合评分', '综合信号'])
@@ -590,7 +591,7 @@ def findGoodTrend(filename):
 
 def updateETFScoreFile(dfDailyScore, etf_list_file):
     try:
-        df_original = pd.read_csv(etf_list_file)
+        df_original = pd.read_excel(etf_list_file, dtype=str)
 
         score_dict = dfDailyScore.set_index('代码')['综合评分'].to_dict()
         signal_dict = dfDailyScore.set_index('代码')['综合信号'].to_dict()
@@ -605,11 +606,11 @@ def updateETFScoreFile(dfDailyScore, etf_list_file):
         signal_col_name = f"{END_DATE}_信号"
         df_original[signal_col_name] = df_original['代码'].map(signal_dict)
 
-        df_original.to_csv(etf_list_file, encoding="utf-8-sig", index=False)
+        save_excel(df_original, etf_list_file)
 
     except Exception as e:
         print(f"更新ETF评分文件时出错: {e}")
 
 
 if __name__ == '__main__':
-    findGoodTrend('etf_core_list.csv')
+    findGoodTrend('etf_core_list.xlsx')

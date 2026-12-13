@@ -31,7 +31,7 @@ MYSQL_CONFIG = {
     'charset': 'utf8mb4'
 }
 
-ETF_LIST_FILE = 'etf_core_list.csv'
+ETF_LIST_FILE = 'etf_core_list.xlsx'
 START_DATE = '2025-01-01'
 
 
@@ -240,7 +240,7 @@ def load_etf_list():
         print(f"未找到ETF列表文件: {ETF_LIST_FILE}")
         return []
     
-    df = pd.read_csv(ETF_LIST_FILE)
+    df = pd.read_excel(ETF_LIST_FILE, dtype=str)
     if '代码' not in df.columns or '名称' not in df.columns:
         print("ETF列表文件格式不正确，缺少'代码'或'名称'列")
         return []

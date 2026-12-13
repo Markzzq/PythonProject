@@ -1,6 +1,7 @@
 import numpy as np
 import akshare as ak
 import pandas as pd
+from excel_io import save_excel
 import datetime
 import time
 import schedule
@@ -35,7 +36,7 @@ def calKDJ(df):
 
 if __name__ == '__main__':
 
-    df_concept_list = pd.read_csv('concept_ths_list.csv')
+    df_concept_list = pd.read_excel('concept_ths_list.xlsx', dtype=str)
     df_concept = df_concept_list[['name', 'code']]
 
     anyData = {'概念': '概念','OPEN': '开盘价', 'CLOSE': '收盘价'}
@@ -125,8 +126,8 @@ if __name__ == '__main__':
             continue
 
     print(dfResult)
-    #### 结果集输出到csv文件 ####
-    file_name = f"{END_DATE}_concept_ths.csv"
+    #### 结果集输出到xlsx文件 ####
+    file_name = f"{END_DATE}_concept_ths.xlsx"
     #dfResult.to_csv(file_name, encoding="gbk", index=False)
-    dfResult.to_csv(file_name, encoding="utf-8-sig", index=False)
+    save_excel(dfResult, file_name)
 

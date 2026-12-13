@@ -1,6 +1,7 @@
 import numpy as np
 import akshare as ak
 import pandas as pd
+from excel_io import save_excel
 import datetime
 import time
 import schedule
@@ -23,7 +24,7 @@ def findGoodTrend():
     start_time = time.time()
 
     # 读取股票列表
-    df_stock_list = pd.read_csv('stock_A_list.csv')
+    df_stock_list = pd.read_excel('stock_A_list.xlsx', dtype=str)
     df_stock = df_stock_list[['代码', '名称']][282:]
 
     dfResult = pd.DataFrame(data=None, columns=['stock', 'name', 'open', 'close', 'pctChg', 'turn', 'bias', '题材'])
@@ -203,10 +204,10 @@ def findGoodTrend():
 
     print(dfResult)
 
-    #### 结果集输出到csv文件 ####
-    file_name = f"{END_DATE}_Stock.csv"
+    #### 结果集输出到xlsx文件 ####
+    file_name = f"{END_DATE}_Stock.xlsx"
     #dfResult.to_csv(file_name, encoding="gbk", index=False)
-    dfResult.to_csv(file_name, encoding="utf-8-sig", index=False)
+    save_excel(dfResult, file_name)
 
     #### 登出系统 ####
     bs.logout()

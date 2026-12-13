@@ -69,7 +69,7 @@ def task():
 if __name__ == '__main__':
 
     # 读取股票代码列表
-    df_stock_list = pd.read_csv("standby_list.csv")
+    df_stock_list = pd.read_excel("standby_list.xlsx", dtype=str)
 
     # 取非北交所股票 测试   北交所到265
     # df_stock = stock_zh_a_spot_df[['代码', '名称']][266:350]

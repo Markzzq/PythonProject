@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html data-page-node-id="NYjWlIaMUrNdSqFx5l3zUw" lang="zh-CN">
+<head data-page-node-id="8oubmrmNN1rMZVevK4wcja">
+<script data-page-node-id="aBnpAhDjkaF6HEgq85e8jC" src="/page/page_comm/inject.js"></script>
+<meta data-page-node-id="LWLpgS3BsqrT14BI3S1VY5" charset="UTF-8">
+<meta data-page-node-id="P07ImpzoYg3bYgth7FtDjZ" content="width=device-width, initial-scale=1.0" name="viewport">
+<title data-page-node-id="Wg1inpzlCIQCY4GgMmEEl8" data-pnid-children="nOBIKlYAQwwc67zFEgo8Ce">中证红利 · 十年对数趋势观测</title>
+<script data-page-node-id="PiFiuhC07RjHaLdR4BgmLD" src="data.js"></script>
+<script data-page-node-id="MesOPNYOG2cuZ0J7Vd15iG" src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style data-page-node-id="PQ5rRKREiPqerBHQSM5YcV" data-pnid-children="ZKhSmsnkVMdwSWKrfI4xLc">
+  :root{
+    --paper:#f6f4ee; --card:#fffdf8; --ink:#12293a; --muted:#6b7785;
+    --line:#e3ded2; --accent:#0f3d56; --gold:#b8893b; --up:#b83a2e; --down:#2c7a5f;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:var(--paper); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .app{display:flex;min-height:100vh}
+  .sidebar{width:188px;flex-shrink:0;background:linear-gradient(180deg,#0e3346 0%,#153f52 100%);
+    padding:22px 14px;position:sticky;top:0;height:100vh;overflow-y:auto;box-sizing:border-box}
+  .sidebar .sb-title{font-size:11px;letter-spacing:.2em;color:#c8b083;text-transform:uppercase;margin:4px 6px 12px}
+  .sidebar .sb-group{font-size:10px;letter-spacing:.16em;color:rgba(200,176,131,.66);margin:16px 6px 6px;padding-top:10px;border-top:1px solid rgba(255,255,255,.08)}
+  .sidebar .sb-group:first-of-type{border-top:0;padding-top:0;margin-top:4px}
+  .sidebar .sb-item{display:block;width:100%;text-align:left;border:0;background:transparent;color:rgba(247,243,232,.72);
+    font-family:inherit;font-size:13px;padding:11px 12px;border-radius:10px;cursor:pointer;margin-bottom:3px;line-height:1.4;
+    transition:all .15s ease}
+  .sidebar .sb-item .sb-code{display:block;font-size:10.5px;color:rgba(247,243,232,.42);margin-top:2px;letter-spacing:.03em}
+  .sidebar .sb-item:hover{background:rgba(255,255,255,.07);color:#f7f3e8}
+  .sidebar .sb-item.on{background:var(--gold);color:#1a2a38;font-weight:600}
+  .sidebar .sb-item.on .sb-code{color:rgba(26,42,56,.6)}
+  .main{flex:1;min-width:0}
+  .wrap{max-width:1120px;margin:0 auto;padding:28px 22px 60px}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+  .brand{display:flex;align-items:center;gap:10px;font-size:13px;letter-spacing:.14em;color:var(--muted)}
+  .brand b{color:var(--accent);font-weight:600;letter-spacing:.08em}
+  .status{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);
+    background:#efece3;border:1px solid var(--line);padding:6px 11px;border-radius:999px}
+  .switch{display:flex;gap:4px;background:#efece3;border:1px solid var(--line);padding:4px;border-radius:999px}
+  .switch button{border:0;background:transparent;font-family:inherit;font-size:12px;color:var(--muted);
+    padding:6px 15px;border-radius:999px;cursor:pointer;letter-spacing:.02em;transition:all .18s ease}
+  .switch button:hover{color:var(--accent)}
+  .switch button.on{background:var(--accent);color:#f7f3e8;box-shadow:0 1px 4px rgba(18,41,58,.22)}
+  .switch button.on:hover{color:#f7f3e8}
+  .dot{width:6px;height:6px;border-radius:50%;background:var(--down);box-shadow:0 0 0 3px rgba(44,122,95,.12)}
+  .hero{
+    background:linear-gradient(135deg,#0e3346 0%,#153f52 55%,#1d4a58 100%);
+    color:#f7f3e8;border-radius:18px;padding:30px 32px;position:relative;overflow:hidden;
+    display:flex;justify-content:space-between;gap:28px;flex-wrap:wrap;
+  }
+  .hero:after{content:"";position:absolute;right:-60px;top:-90px;width:320px;height:320px;border-radius:50%;
+    background:radial-gradient(circle,rgba(184,137,59,.22),transparent 65%)}
+  .eyebrow{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#c8b083;margin-bottom:10px}
+  .hero h1{font-family:Georgia,"Songti SC","SimSun",serif;font-size:30px;font-weight:600;letter-spacing:.02em}
+  .hero .sub{font-size:12.5px;color:rgba(247,243,232,.62);margin-top:7px}
+  .price-row{display:flex;align-items:flex-end;gap:14px;margin-top:22px}
+  .price{font-family:"DIN Alternate",Georgia,serif;font-size:46px;line-height:1;font-weight:600;letter-spacing:.01em}
+  .chg{font-size:13px;padding:5px 10px;border-radius:8px;background:rgba(184,58,46,.18);color:#f0a99f;border:1px solid rgba(240,169,159,.25)}
+  .chg.down{background:rgba(44,122,95,.18);color:#8fd0b8;border-color:rgba(143,208,184,.25)}
+  .hero-side{display:grid;grid-template-columns:repeat(3,minmax(84px,1fr));gap:10px;min-width:300px;align-self:flex-end}
+  .hs{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.10);border-radius:12px;padding:12px 13px}
+  .hs .l{font-size:11px;color:rgba(247,243,232,.55);white-space:nowrap}
+  .hs .v{font-family:"DIN Alternate",Georgia,serif;font-size:21px;margin-top:5px;color:#f4e7c9}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:16px 0 18px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:17px 18px}
+  .kpi .l{font-size:11.5px;color:var(--muted);letter-spacing:.03em;display:flex;align-items:center;gap:6px}
+  .kpi .v{font-family:"DIN Alternate",Georgia,serif;font-size:27px;margin-top:9px;letter-spacing:.01em}
+  .kpi .n{font-size:11.5px;color:var(--muted);margin-top:5px;line-height:1.5}
+  .pos{color:var(--up)} .neg{color:var(--down)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 24px;margin-bottom:18px}
+  .card-h{display:flex;align-items:baseline;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+  .card h2{font-size:15.5px;font-weight:600;letter-spacing:.02em;color:var(--accent)}
+  .card h2 span{font-weight:400;color:var(--muted);font-size:12px;margin-left:8px;letter-spacing:0}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:11.5px;color:var(--muted)}
+  .lg{display:flex;align-items:center;gap:6px}
+  .sw{width:16px;height:2.5px;border-radius:2px;display:inline-block}
+  .chart-box{position:relative;height:430px;margin-top:6px}
+  .rangebar{margin-top:6px;padding:12px 2px 0;border-top:1px dashed #ece7db}
+  .rb-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+  .rb-title{font-size:11.5px;color:var(--muted);letter-spacing:.06em}
+  .presets{display:flex;gap:6px}
+  .presets button{border:1px solid var(--line);background:#f7f4ec;color:var(--muted);font-family:inherit;
+    font-size:11.5px;padding:5px 11px;border-radius:999px;cursor:pointer;transition:all .15s ease}
+  .presets button:hover{border-color:#c9bfa8;color:var(--accent)}
+  .presets button.on{background:var(--accent);border-color:var(--accent);color:#f7f3e8}
+  .slider{position:relative;height:26px;margin:4px 5px 0}
+  .slider .track{position:absolute;left:0;right:0;top:11px;height:4px;border-radius:2px;background:#e8e3d7}
+  .slider .fill{position:absolute;top:11px;height:4px;border-radius:2px;background:var(--accent);opacity:.85}
+  .slider input[type=range]{position:absolute;left:0;top:0;width:100%;height:26px;margin:0;padding:0;
+    background:none;-webkit-appearance:none;appearance:none;pointer-events:none}
+  .slider input[type=range]:focus{outline:none}
+  .slider input[type=range]::-webkit-slider-runnable-track{height:26px;background:transparent;border:0}
+  .slider input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;
+    width:15px;height:15px;border-radius:50%;background:#fffdf8;border:2px solid var(--accent);
+    box-shadow:0 1px 4px rgba(18,41,58,.25);cursor:grab;margin-top:3.5px}
+  .slider input[type=range]::-webkit-slider-thumb:active{cursor:grabbing;border-color:var(--gold);transform:scale(1.08)}
+  .slider input[type=range]::-moz-range-track{height:26px;background:transparent;border:0}
+  .slider input[type=range]::-moz-range-thumb{pointer-events:auto;width:15px;height:15px;border:2px solid var(--accent);
+    border-radius:50%;background:#fffdf8;box-shadow:0 1px 4px rgba(18,41,58,.25);cursor:grab}
+  .rb-info{font-size:11.5px;color:var(--muted);margin-top:6px;line-height:1.7;font-variant-numeric:tabular-nums}
+  .rb-info b{color:var(--accent);font-weight:600}
+  .note{font-size:11.5px;color:var(--muted);line-height:1.8;margin-top:10px}
+  .two{display:grid;grid-template-columns:1.15fr .85fr;gap:18px}
+  .two .card{margin-bottom:18px}
+  .res-box{position:relative;height:250px;margin-top:4px}
+  .eq{background:#f4f1e8;border:1px solid var(--line);border-radius:10px;padding:14px 15px;
+    font-family:Georgia,"Songti SC",serif;font-size:14.5px;color:#243b4a;letter-spacing:.01em}
+  .eq em{color:var(--gold);font-style:normal}
+  .stat-list{margin-top:14px}
+  .srow{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:9px 0;border-bottom:1px dashed #e8e3d7;font-size:12.5px}
+  .srow:last-child{border-bottom:0}
+  .srow .k{color:var(--muted)}
+  .srow .v{font-family:"DIN Alternate",Georgia,serif;font-size:14px}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th{text-align:right;font-weight:500;color:var(--muted);font-size:11.5px;padding:8px 10px;border-bottom:1px solid var(--line);letter-spacing:.04em}
+  th:first-child,td:first-child{text-align:left}
+  td{text-align:right;padding:9px 10px;border-bottom:1px solid #f0ece2;font-variant-numeric:tabular-nums}
+  tr:last-child td{border-bottom:0}
+  tbody tr:hover{background:#faf7ef}
+  .pill{display:inline-block;padding:2px 8px;border-radius:6px;font-size:11.5px;font-variant-numeric:tabular-nums}
+  .pill.up{background:rgba(184,58,46,.08);color:var(--up)}
+  .pill.down{background:rgba(44,122,95,.09);color:var(--down)}
+  .method p{font-size:12.5px;color:#4d5b68;line-height:1.95;margin-bottom:8px}
+  .method b{color:var(--ink);font-weight:600}
+  .formula{font-family:Georgia,serif;background:#f4f1e8;padding:2px 7px;border-radius:5px;font-size:12.5px}
+  footer{font-size:11px;color:#98a1a9;line-height:1.9;text-align:center;padding-top:8px}
+  @media (max-width:860px){
+    .app{flex-direction:column}
+    .sidebar{width:100%;height:auto;position:relative;display:flex;gap:6px;overflow-x:auto;padding:12px}
+    .sidebar .sb-title,.sidebar .sb-group{display:none}
+    .sidebar .sb-item{white-space:nowrap;flex-shrink:0;margin-bottom:0}
+    .kpis{grid-template-columns:repeat(2,1fr)}
+    .two{grid-template-columns:1fr}
+    .hero{padding:24px}
+    .price{font-size:38px}
+    .hero-side{grid-template-columns:repeat(3,1fr);width:100%;min-width:0}
+  }
+  @media (max-width:520px){
+    .wrap{padding:18px 14px 40px}
+    .kpis{grid-template-columns:1fr 1fr;gap:10px}
+    .card{padding:18px}
+    .chart-box{height:320px}
+  }
+</style>
+</head>
+<body data-page-node-id="TVWGrIkAtVZ0RugHOIiHQw">
+<div class="app">
+  <aside class="sidebar" id="sidebar"><div class="sb-title">指数观测</div></aside>
+  <main class="main">
+<div data-page-node-id="g7luw3X2UIUyBCt6Fjv1Fs" class="wrap">
+
+  <div data-page-node-id="atzSCEXtiGP5FmDNr3uHg0" class="topbar">
+    <div data-page-node-id="33LWAK1aVQt5Wk2dCqKd14" class="brand"><b data-page-node-id="oUTW7oBmaybj6hSljYkPm0" id="brandName"><!--pnid:BPW0SOg6IhfYzhsfAo9B28-->中证红利 · 趋势观测</b><span data-page-node-id="UCSOQwcyrqciY9ZQTBf8Ue" id="brandCode"><!--pnid:VeZtV586m0d6yBAnOfl78q-->H00922.CSI</span></div>
+    <div data-page-node-id="FrUKv8GEW82XKMG5fPy8iX" class="switch" id="switch">
+      <button data-page-node-id="057FefpXtELFiLGnsqSwxI" data-k="price" type="button"><!--pnid:G9CBijE4ksYN0uXoCCnVXC-->价格指数</button>
+      <button data-page-node-id="7F0WbgGSoaM73uAMbDLgHP" data-k="total" type="button"><!--pnid:0T476FKIPeVGLdkYr48x0S-->全收益指数</button>
+    </div>
+    <div data-page-node-id="hpDW7WmiwrjLRWRfInjjVq" class="status"><span data-page-node-id="eY4u7tsZP7aMeQ3GQyD8Es" class="dot" id="dot"></span><span data-page-node-id="wQ1p3JqfLLL3ouAhO3yAET" id="statusText"><!--pnid:pAG3sCd6OYLk51zUwO5GvP-->官方快照 · 读取中</span></div>
+  </div>
+
+  <section data-page-node-id="N87vzEASHpeg5bOocPoUv6" class="hero">
+    <div data-page-node-id="F0u3ts6SGwBYZac18a15qN">
+      <div data-page-node-id="EOapNYJhm2DchSvqScoy9X" class="eyebrow"><!--pnid:poGUYdkKN93QlZ01x0Nj7z-->Log-linear trend · 10 years</div>
+      <h1 data-page-node-id="OHFgNlyTxNs3kb4Kn2S87p" id="heroName"><!--pnid:XLMk5quI8W0JaVtVXw2PQZ-->中证红利全收益指数 · 十年对数回归</h1>
+      <div data-page-node-id="JnSRyde6tgjp7u34pxQQjk" class="sub" id="period"><!--pnid:7DvJaGN5iePDodNXnPjF8u-->2016-01-04 — 2026-11-11 · 2637 个交易日</div>
+      <div data-page-node-id="jgja6BXhP7faNGWRHLYM7g" class="price-row">
+        <div data-page-node-id="UzmOo0CD3x3SICoI1H3Nof" class="price" id="lastPrice"><!--pnid:dfTTfFRRg8lWLZYY5hCZ0H-->—</div>
+        <div data-page-node-id="PdWzRGYp2W8voBZmY152e2" class="chg" id="lastChg"><!--pnid:GR1O6vsAvPqA51XPeCjGUY-->—</div>
+      </div>
+    </div>
+    <div data-page-node-id="r63U1EYzEL6skcYWfjCFpW" class="hero-side">
+      <div data-page-node-id="YYtTbok1we0mMtRFH6pApG" class="hs"><div data-page-node-id="rofuI92hCpuu0QTREjiuY7" class="l"><!--pnid:zY7oBFbwG6cik6FMWUOzC7-->趋势年化</div><div data-page-node-id="D9xcrViY6SBphizyAuQNOA" class="v" id="hTrend"><!--pnid:C6p03kwnr7rke2vMwLo8xW-->—</div></div>
+      <div data-page-node-id="4PniCmUJCK4lPA48P9VMzZ" class="hs"><div data-page-node-id="69Kg2NflgQtkUQXmoihBRh" class="l"><!--pnid:WGcc5LcllVgmQ5jC41ob5w-->拟合优度 R²</div><div data-page-node-id="eVrfaIte1p8TuTUNlEEG04" class="v" id="hR2"><!--pnid:wwFVuwP7BJwQ0qRHAv3mSc-->—</div></div>
+      <div data-page-node-id="1FJLeWwgus5Z2noN82HLbZ" class="hs"><div data-page-node-id="tiiyfHmmR3hpr0tY7GDmQv" class="l"><!--pnid:hCW4T4Nic3sbbkmTaN4dbQ-->距趋势</div><div data-page-node-id="2AO0RFZpalXuzZvYWefg7h" class="v" id="hDev"><!--pnid:YAjrNP3Mu3EWsRU5FhfAEX-->—</div></div>
+    </div>
+  </section>
+
+  <div data-page-node-id="cVqSrNJ6XBIP5skFhOvkxq" class="kpis">
+    <div data-page-node-id="0vLYYa4PWWNDfBIJ21ONC5" class="kpi">
+      <div data-page-node-id="darxSoTDvqHEU5K7AJphi1" class="l"><!--pnid:9Q4l6ubq9mARyZB95lxRWj-->当前趋势位置（z 值）</div>
+      <div data-page-node-id="q5cRB1A7yW6zi7xIfDCtSt" class="v" id="kZ"><!--pnid:Tp76i5zKqxktJRHkvuT5Gm-->—</div>
+      <div data-page-node-id="2v70FGU0RLS5SEZdUVgxTr" class="n" id="kZNote"><!--pnid:YU0E1WmueifmXKuQePX47M-->—</div>
+    </div>
+    <div data-page-node-id="WGmx7qMoIXZnTGLtVnJbER" class="kpi">
+      <div data-page-node-id="ayRPzg01MuCQfBREcIN3jU" class="l"><!--pnid:XzF0LlQgszDPyGq8RU1xhB-->十年年化收益（实际）</div>
+      <div data-page-node-id="XW1NW0YsirG3d3JoBw7MhF" class="v" id="kCagr"><!--pnid:tSYlqhIUUNSNEZHkQUqRO0-->—</div>
+      <div data-page-node-id="S4DJc3XDsHEtxVGF3jcUFO" class="n" id="kCagrNote"><!--pnid:ex4QMiL4dGw8iWRbDnO7bb-->全收益指数，分红再投资</div>
+    </div>
+    <div data-page-node-id="zzHLujwglhkaKy82z6DVYM" class="kpi">
+      <div data-page-node-id="SaT9cMqwONPdkset0KGQFk" class="l"><!--pnid:YLu7JvG3oGZcmuhS9eXkgu-->趋势通道（±1σ）</div>
+      <div data-page-node-id="AK7yTVXpwYK3d63nYPYdKm" class="v" id="kBand" style="font-size:19px"><!--pnid:gh5CLjA9KaKhXr52bx7Vb0-->—</div>
+      <div data-page-node-id="y1fNs1eoTUfRHup24jLeDF" class="n"><!--pnid:s3Evfcp4fS2Pvp7VAhaHZw-->对数残差 σ = <span data-page-node-id="R8pNUeFySwh6UlQ6StzuVX" id="kSigma"><!--pnid:e83zQKqbXeZOVsE2NWF9WT-->—</span></div>
+    </div>
+    <div data-page-node-id="YfUqmSwI2PIoSt3y0a3tRP" class="kpi">
+      <div data-page-node-id="uEyvMc4nufELVchVyEHjl2" class="l"><!--pnid:IBZ0lrakn3gfQ0iy5X0aCL-->最大回撤 / 当前回撤</div>
+      <div data-page-node-id="8IQrFyoPV6mTj9fW4yOs5M" class="v" id="kDd" style="font-size:22px"><!--pnid:XSmSejGa6URCXU5nuKG330-->—</div>
+      <div data-page-node-id="cJpRPUver5odbvWHlgDDpt" class="n"><!--pnid:oCfLiG9ru8mzJcx2D4xdCu-->区间最高 <span data-page-node-id="urPXcpu6nCqUpK3xUAFmrl" id="kHi"><!--pnid:iW3lgsIlDdelleaz7nasKh-->—</span></div>
+    </div>
+  </div>
+
+  <section data-page-node-id="9DBDfhBsTdA0VVlBb2Wrjn" class="card">
+    <div data-page-node-id="i5BJ4ralTdgHP4WF0COzax" class="card-h">
+      <h2 data-page-node-id="FvWkmZGyCHbYu9jtkbLIrF"><!--pnid:rxyO05yPoIBjfCOyRJE2xv-->指数走势与对数趋势通道<span data-page-node-id="DxPrPQbVSnbnlKHw5Jmg3Q"><!--pnid:S0jC6yYmbXsdy0bhbQkANL-->纵轴为对数刻度</span></h2>
+      <div data-page-node-id="90IG95Kh76iWysUFB1Art2" class="legend">
+        <span data-page-node-id="2EH9DexxHp1gQPywy2q6xy" class="lg"><i data-page-node-id="r2wYwZ3uD4H7vFJjHG4jvH" class="sw" style="background:#0f3d56"></i><!--pnid:hkttnpD7i0cHZeCLflLYdl-->指数收盘</span>
+        <span data-page-node-id="vxZ7j9hMDrCPJ1tD2HRp7Z" class="lg"><i data-page-node-id="aivzBQWDEsAQNaF8WQDpmt" class="sw" style="background:#b8893b"></i><!--pnid:B8V7PPcal8lq2zFE12aOEt-->十年趋势线</span>
+        <span data-page-node-id="ToakevsKVZWr7kPnJtHU1h" class="lg"><i data-page-node-id="v8mYCPJ67zgeFJcK5fkSWO" class="sw" style="background:rgba(184,137,59,.30)"></i><!--pnid:Kdi05mHXuEhkJTbSVO9dJm-->±1σ 通道</span>
+        <span data-page-node-id="UCWGMk47FCDgQvnBTETazk" class="lg"><i data-page-node-id="AK9qkhPUGyZOt3LHwNzxWH" class="sw" style="background:rgba(184,137,59,.13)"></i><!--pnid:m5IazWPfaWUCqx42Dm7Vxj-->±2σ 通道</span>
+      </div>
+    </div>
+    <div data-page-node-id="MpqbVamY0ZydKuMRu5srfo" class="chart-box"><canvas data-page-node-id="un2rFhiE8qSFgm7k0XrNP8" id="mainChart"></canvas></div>
+
+    <div data-page-node-id="DI7yQabUhzJRArkkyLibT7" class="rangebar">
+      <div data-page-node-id="jdi7CtwcA8BQg3wKDjIFvb" class="rb-head">
+        <span data-page-node-id="7TPrWLXMU4AGPg9U0NyDRr" class="rb-title"><!--pnid:OdaxR4cV8EvY7uNdbrOOfH-->观测区间 · 拖动两端滑块缩放</span>
+        <div data-page-node-id="hlwJ7bcaRiivPwLBkYvoLv" class="presets" id="presets">
+          <button data-page-node-id="Ethg21HikVA0VB42TGYtrE" data-y="1" type="button"><!--pnid:8zJeY0l7p1CEeQnsbba1sj-->近 1 年</button>
+          <button data-page-node-id="CBoZHXXhgPRJAXT3QDK8X5" data-y="3" type="button"><!--pnid:PAcHLAz5exDH1hvB71UEbt-->近 3 年</button>
+          <button data-page-node-id="xffX3TnngD4rKUpgNxPE35" data-y="5" type="button"><!--pnid:Dy4nfMhPHOKOp0b1Bos8KO-->近 5 年</button>
+          <button data-page-node-id="CE5qtzjOP1ut1uS0jmU10n" class="on" data-y="0" type="button"><!--pnid:In5zekRsixeShfFF2urzPb-->全部</button>
+        </div>
+      </div>
+      <div data-page-node-id="CVkuv1neQg2dhuQAKjuGSZ" class="slider">
+        <div data-page-node-id="Wk6MKlKN9ZI5t2BDLwAzx4" class="track"></div>
+        <div data-page-node-id="F15Hemyt1dFS0DHHGRcDjH" class="fill" id="rFill"></div>
+        <input data-page-node-id="OLMzhwHoM9jleWcs0tR04S" aria-label="区间起点" id="rMin" max="100" min="0" step="1" type="range" value="0">
+        <input data-page-node-id="ViSGQOotLIbLirb4lPNqNh" aria-label="区间终点" id="rMax" max="100" min="0" step="1" type="range" value="100">
+      </div>
+      <div data-page-node-id="VlGAyrTAl0zPn3rJTVJeSN" class="rb-info" id="rbInfo"><!--pnid:jH42xPNGt5Q7hhha72D9gb-->—</div>
+    </div>
+
+    <p data-page-node-id="OyuXMXMQ7JbHnHnAlXH1zr" class="note"><!--pnid:bcNvDUegZuEiLomArOPac3-->趋势线与 ±σ 通道始终由全区间（2016 年至今）拟合得出，缩放只改变横轴显示范围，不重算回归——这样可以看到某一段相对十年趋势的位置。</p>
+  </section>
+
+  <div data-page-node-id="mvOCwsOXQMb3jcMWkUxk99" class="two">
+    <section data-page-node-id="Vq9r3MjrM9ttNOIvllHFUq" class="card">
+      <div data-page-node-id="NNN1E1thGhHJ2iWuhDgTDz" class="card-h"><h2 data-page-node-id="I0RNBvikGMYePDOFHfBhe3"><!--pnid:QvqUUsmyMWW26kcrOeoqqo-->偏离趋势的程度<span data-page-node-id="fN3qLaj4BUO4vP47xzVUUR"><!--pnid:cPIhg1j3av3bktOISRzVJT-->收盘价相对趋势线</span></h2></div>
+      <div data-page-node-id="M6QP2QcAOMl6TSMP0yBU8r" class="res-box"><canvas data-page-node-id="lRJmOgTDopImZPPEdknPno" id="devChart"></canvas></div>
+      <p data-page-node-id="PdzY529lJqB1SVkF2BnPpB" class="note"><!--pnid:uyb5OibqFoeYLjIPkG5Zet-->柱状为每日收盘相对趋势线的百分比偏离。历史上多数时间落在 ±1σ（约 ±6%）之内，触及 ±2σ 往往对应阶段性极端。</p>
+    </section>
+
+    <section data-page-node-id="On7muo9RPazH20pGNmfuNy" class="card">
+      <div data-page-node-id="vSdc3qYSKqXxiOcinz06k0" class="card-h"><h2 data-page-node-id="ZKeQ85AGEXY0L4C4agXLp9"><!--pnid:V4nl5FYayU0mjK1wWPV6F6-->回归摘要</h2></div>
+      <div data-page-node-id="6t8szwejeyLHGsGoNvdOrl" class="eq" id="eq"><!--pnid:EE8xyFCdVhvtNe0rlOqGTQ-->ln(P) = —</div>
+      <div data-page-node-id="6bgCafOJOaABsL3HJa7Erw" class="stat-list">
+        <div data-page-node-id="DgGSEItXzICPtwXlJjNK1x" class="srow"><span data-page-node-id="X4RpQfFCT1wcmiZN8gcEJC" class="k"><!--pnid:SOeNd9QBwXwXH3NG91Fzxh-->样本区间</span><span data-page-node-id="yIFH7DgfbBI4M0W7BXqmXs" class="v" id="sPeriod"><!--pnid:SGXcKy14BLG2vnFdfh0QBz-->—</span></div>
+        <div data-page-node-id="BZVj8ERTlBz11pqguMaEgl" class="srow"><span data-page-node-id="pdssf1OmZFWL9WxRcnTPY3" class="k"><!--pnid:sSEBd55AS856ZoHv3ldPR1-->观测数 / 有效年数</span><span data-page-node-id="imJWwMiJxrTVfCpAbffR4x" class="v" id="sN"><!--pnid:VhbQppYzMhFvrYA8YWVQzJ-->—</span></div>
+        <div data-page-node-id="ob4SAhK3PfFwSUd7qSym7Q" class="srow"><span data-page-node-id="GBrb7fGDLO5qZmPadnp89q" class="k"><!--pnid:HnIcow4MwPyaUiETjGu3kP-->趋势线当前值</span><span data-page-node-id="TRodPXj7aeGOOiImrKRVYd" class="v" id="sTrend"><!--pnid:c1VY29UCmjsUQejbeEhfDT-->—</span></div>
+        <div data-page-node-id="sNCXYv8sPGDnPVVWBYXopQ" class="srow"><span data-page-node-id="xR7s53sI37ovHrM24NMPoF" class="k"><!--pnid:XOQJ7T3fj4IFJrAQOQ5PH8-->当前偏离</span><span data-page-node-id="9OJZCpk4hGKRj1E9KB1cZB" class="v" id="sDev"><!--pnid:RqaC8X5eV0g2s5vyZvWPYd-->—</span></div>
+        <div data-page-node-id="PAk9O6h9C7P3qgyhgtZvJu" class="srow"><span data-page-node-id="DIO4uIEDSRZKpwvOuvY6dH" class="k"><!--pnid:17URiJrihmdwehhYjNijHn-->偏离度历史分位</span><span data-page-node-id="Ju2mnWHvuxuQDbxazspq5r" class="v" id="sPct"><!--pnid:OlspvYii3FIREwsYR13KBr-->—</span></div>
+        <div data-page-node-id="NRSLqigkhXckRdGI88cdFK" class="srow"><span data-page-node-id="ljlUYvbepCbfVivlyfAr9r" class="k"><!--pnid:5nRaeYo6NwwrclPDOaNSuX-->年化波动（对数残差）</span><span data-page-node-id="4UKTFDKgQwW12yMKEcFu2P" class="v" id="sSigma"><!--pnid:tLna4mrEPKCfpCFmxiduo9-->—</span></div>
+      </div>
+    </section>
+  </div>
+
+  <section data-page-node-id="PuqsWkaHjo3cQMT75fEQr8" class="card">
+    <div data-page-node-id="HZCxl8NG7K1RpjG80qR6Oy" class="card-h"><h2 data-page-node-id="rArXRJ4FSELxpoMoezrS9Q"><!--pnid:OERs2PuNJuIZ4DpZeqC5pp-->年度表现<span data-page-node-id="N5w8UPvcUkBE80BYADwWBW"><!--pnid:QwCwAtq9Svxlcv2p6DubqQ-->以每年最后一个交易日收盘计</span></h2></div>
+    <table data-page-node-id="PBLuCbwgauTtUjmOJnDKJ4">
+      <thead data-page-node-id="cFYAtNMrQAL32j1vye9odh"><tr data-page-node-id="V35tuplN03DEaNHDKXowTe"><th data-page-node-id="d4bpztm25gxJfJHJu0VmXN"><!--pnid:BaLc1deCUb3qhm1g9TmlP9-->年份</th><th data-page-node-id="aJzu4SCCp1Sb3p6wjUUNW9"><!--pnid:0uSiKqGWSyhVmMdqlwhyba-->年末收盘</th><th data-page-node-id="Lcpgce1E6VtlNAvqr7Yay4"><!--pnid:HNRgzIy3CMkgtEpivNKGDj-->年度涨跌</th><th data-page-node-id="lVs00ZGX7KZEDsIvBMcy1t"><!--pnid:JnLIgzwh6xG49XasoQiJHM-->相对趋势偏离</th></tr></thead>
+      <tbody data-page-node-id="29Jp7XsYTmP1o6jxzGlgo2" id="yearBody"></tbody>
+    </table>
+    <p data-page-node-id="EZcRSL5Afm7Tt4gXsiYiTT" class="note"><!--pnid:u4prPFT0EVflACDERj2ui2-->2016 年为 1 月 4 日起算，接近完整年度。历史涨跌不代表未来表现。</p>
+  </section>
+
+  <section data-page-node-id="ridwfYkxpqCnaQ3W8Z7yHY" class="card">
+    <div data-page-node-id="gmuF1M2hDCFlpYwOGYeaAT" class="card-h">
+      <h2 data-page-node-id="qwr9EFljnpGOaj4XR4XkOa"><!--pnid:oKkzMNg9DMhXoPbEfg52S1-->价格指数 vs 全收益指数<span data-page-node-id="8lweQzw6SttY7MtluG4pZy"><!--pnid:0mSS75AF7uzAenBfzdHHOV-->2016 年初 = 100</span></h2>
+      <div data-page-node-id="aDxoAOMeS4e8BaZDA3tFsD" class="legend">
+        <span data-page-node-id="27uKxGRrOjbJyuZyXhuWCL" class="lg"><i data-page-node-id="rliQzvg0HyYO2jIroJYgLA" class="sw" style="background:#0f3d56"></i><!--pnid:gwImJHTSFvSeSJhrrV57yM-->全收益（分红再投资）</span>
+        <span data-page-node-id="bLf0dUgy9IHtrKMXi6S9t2" class="lg"><i data-page-node-id="wxLlSepglStEKpKfZvAjLx" class="sw" style="background:#8b96a0"></i><!--pnid:ssabrCl8UiGp4XBZaQdVlT-->价格指数（不含分红）</span>
+        <span data-page-node-id="1ryp2U64jDMIVzfb3ugLQH" class="lg"><i data-page-node-id="ueGiZYkkllyWk7fuytADJX" class="sw" style="background:rgba(184,137,59,.55)"></i><!--pnid:sMbhGfILD9Vz5H9r79rCR1-->分红累计贡献</span>
+      </div>
+    </div>
+    <div data-page-node-id="s7dag54cckyTzJ4wP7cxmq" class="chart-box" style="height:330px; margin-top:12px"><canvas data-page-node-id="Eyl0iFbldRAV8DVzhADDoa" id="cmpChart"></canvas></div>
+    <p data-page-node-id="BsFlL9lq9KzQ0sUBU0xPUA" class="note" id="cmpNote"><!--pnid:ujmqBcCuhwHocxuvapCJOY-->两条曲线以 2016 年首个交易日归一为 100，中间阴影即分红再投资累积出来的差额——也就是这十年里"看得见的价格"和"真正拿到手的回报"之间的距离。</p>
+  </section>
+
+  <section class="card" id="fundCard">
+    <div class="card-h"><h2>跟踪该指数的 ETF<span id="fundHint">以该指数为标的的基金</span></h2></div>
+    <table id="fundTbl">
+      <thead><tr><th>代码</th><th>基金名称</th><th>类型</th><th>规模(亿元)</th></tr></thead>
+      <tbody id="fundBody"></tbody>
+    </table>
+    <p class="note">以该指数为标的的产品，取自中证官网"相关产品"。ETF 可在证券账户场内买卖；联接基金/指数基金为场外申赎。规模为空表示官网未披露。仅作参考，不构成投资建议。</p>
+  </section>
+
+  <section data-page-node-id="7D9EJDA71Wt0tHyI3wzLAI" class="card method">
+    <div data-page-node-id="2s0Mr6ucr6x3OMfh8LsMOD" class="card-h"><h2 data-page-node-id="cpRXmWAqSVyon8cGIT5uQS"><!--pnid:I2omw2x7EJSSATdf4Yr29w-->方法与说明</h2></div>
+    <p data-page-node-id="llr7hgUypQlAYRbaEBwZtf"><b data-page-node-id="eYmt3x15H9wBsIELYAsRtZ"><!--pnid:g1fwODEf2WGhhGh6fsnZ6Z-->对数回归：</b><!--pnid:hiykLxmzIQSS0y0TPqGgzV-->对指数收盘价取自然对数后，对时间做一元线性回归，得到 <span data-page-node-id="kQYApAfQqgEbugrdF43nDe" class="formula"><!--pnid:9XASu0hhbPC4VTGl6Sjajw-->ln(P) = a + b·t</span><!--pnid:bNsKRCqMJthVOGp7dc74o4-->。斜率 b 可换算为趋势年化增速 <span data-page-node-id="wk3j5wjrmM8TXtHv4L7lZl" class="formula"><!--pnid:FZCd0he8xQHxJbrEsu4UC0-->e^b − 1</span><!--pnid:iFZvhH66IsF9pOPmn9CP1w-->，截距 a 决定起点水平。选择对数形式，是因为股价的长期变化更接近复利增长，且对数差分近似收益率。</p>
+    <p data-page-node-id="vv6D0eOzqyTBo8XOu6I2uW"><b data-page-node-id="nkShR80emIHAP6JFRO0vYV"><!--pnid:o0oA9EoDaYZT39R22R47ZF-->趋势通道：</b><!--pnid:m3Hqwakc0pzfiqoY6ABTYg-->残差的标准差 σ 衡量指数围绕趋势线的离散程度。以 <span data-page-node-id="VN9lwgUl7AhjULVqO48RMz" class="formula"><!--pnid:RY2xbtTuXE89uH2X6ucEge-->趋势值 × e^(±kσ)</span><!--pnid:ZhMUGG1PqBqso7Fn51o865--> 画出 ±1σ、±2σ 通道；当前 z 值 = 最新残差 / σ，可理解为"离趋势线几个标准差"。</p>
+    <p data-page-node-id="pkzbFroQ93TWhaY6X2Swyq"><b data-page-node-id="aTJV0QzeveNhjIU8eMjsTt"><!--pnid:9lUZ2jagY071DXZjLfyrkt-->读数方式：</b><!--pnid:5P7WwUDl2eJXPtaY46OBtc-->z 为负表示低于长期趋势，为正表示高于趋势；分位数表示当前偏离度在十年历史中的相对位置。趋势线是统计描述，不是估值锚，也不构成买卖建议——红利指数的成分与股息会变化，单靠价格趋势无法判断贵贱。</p>
+    <p data-page-node-id="4JSQ0zLMvEWioIU8Rqo7OD" id="methodData"><b data-page-node-id="Sslc2ZgseAoWZiBO09yN67"><!--pnid:TPN5d4VbbRqi6cZrpanxUa-->数据：</b><!--pnid:YaZDVVsMAAStDE17FVFbKS-->同时跟踪两个口径，均取自中证指数有限公司官网日线收盘，起点为 2016 年首个交易日（<span id="mdStartDate">2016-01-04</span>），由脚本抓取并内置为快照。<b data-page-node-id="mFb2CNZyAKyrQnMqNpXXhD"><!--pnid:VLRmPQDmVQJxZmbrU55nZg-->价格指数</b><!--pnid:ih7phertZw9z2DLdxSJG7W-->（<span id="mdPriceCode">000922.SH</span>）只反映成分股价格变动，分红除息时点位直接下折；<b data-page-node-id="Tx64oWEP6LFctTXoyTyMAI"><!--pnid:vELfEyg0t5tWgayOIkEeb5-->全收益指数</b><!--pnid:xmM9pXoU4EZuFCDpDfsq49-->（<span id="mdTotalCode">H00922.CSI</span>）把现金分红按除息日再投资回组合。两者长期年化之差约等于股息率（近十年约 4.5–5 个百分点），用顶部的切换可以分别查看各自的趋势位置与回归结果。</p>
+  </section>
+
+  <footer data-page-node-id="yQ5ZhyQD7d1jxgZHPss6se"><!--pnid:pWs5IAldRiLIZyBIHdzFXG-->
+    自动生成 · 数据截至 <span data-page-node-id="4djz7WygLBZ9Ky4OgtrKLT" id="footDate"><!--pnid:bn0CMKAopKiRMKHhpAm8ui-->—</span><!--pnid:2LDbBi3AEAIjzYBclO0lFZ--> · 仅作研究记录，不构成投资建议
+  </footer>
+</div>
+  </main>
+</div>
+
+<script data-page-node-id="IGCoSzQyFQjPfnukul8IVx" data-pnid-children="qWId2T49iybSeZwrRWtCyH">
+const ROOT = window.TREND_DATA;
+const fmt = (v, d=2) => v.toLocaleString('zh-CN', {minimumFractionDigits:d, maximumFractionDigits:d});
+const pct = (v, d=2) => (v >= 0 ? '+' : '') + (v * 100).toFixed(d) + '%';
+const cls = v => v >= 0 ? 'pos' : 'neg';
+
+function analyze(series){
+  const n = series.length;
+  const d0 = new Date(series[0][0] + 'T00:00:00');
+  const pts = series.map(([d, c]) => ({
+    d, c, t: (new Date(d + 'T00:00:00') - d0) / 86400000 / 365.25
+  }));
+  const ys = pts.map(p => Math.log(p.c));
+  const mt = pts.reduce((s,p)=>s+p.t,0)/n;
+  const my = ys.reduce((s,v)=>s+v,0)/n;
+  let sxx=0, sxy=0;
+  pts.forEach((p,i)=>{ sxx += (p.t-mt)**2; sxy += (p.t-mt)*(ys[i]-my); });
+  const b1 = sxy/sxx, b0 = my - b1*mt;
+  let sse=0, sst=0;
+  const res = [];
+  pts.forEach((p,i)=>{
+    const f = b0 + b1*p.t;
+    sse += (ys[i]-f)**2; sst += (ys[i]-my)**2;
+    res.push(ys[i]-f);
+  });
+  const sigma = Math.sqrt(sse/(n-2));
+  const r2 = 1 - sse/sst;
+  const tLast = pts[n-1].t;
+  const trendLast = Math.exp(b0 + b1*tLast);
+  const devLast = pts[n-1].c/trendLast - 1;
+  const zLast = res[n-1]/sigma;
+  const devs = res.map(r => Math.expm1(r)).sort((a,b)=>a-b);
+  const pctRank = devs.filter(v => v <= devLast).length / devs.length;
+
+  let peak = pts[0].c, mdd = 0;
+  pts.forEach(p=>{ peak = Math.max(peak,p.c); mdd = Math.min(mdd, p.c/peak-1); });
+  const hi = Math.max(...pts.map(p=>p.c)), lo = Math.min(...pts.map(p=>p.c));
+
+  const yearly = {};
+  pts.forEach((p,i)=>{ yearly[p.d.slice(0,4)] = {d:p.d, c:p.c, dev:Math.expm1(res[i])}; });
+  const yKeys = Object.keys(yearly).sort();
+  const yearRows = yKeys.map((y,i)=>{
+    const prev = i === 0 ? pts[0].c : yearly[yKeys[i-1]].c;
+    return {year:y, close:yearly[y].c, ret:yearly[y].c/prev-1, dev:yearly[y].dev};
+  });
+
+  return {
+    start:pts[0].d, end:pts[n-1].d, n,
+    lastClose:pts[n-1].c, lastChange:pts[n-1].c/pts[n-2].c-1,
+    cagr: Math.pow(pts[n-1].c/pts[0].c, 1/tLast)-1,
+    trendCagr: Math.exp(b1)-1, b0, b1, r2, sigma,
+    trendLast, devLast, zLast, pctRank, mdd, years:tLast, hi, lo,
+    curDd: pts[n-1].c/hi-1,
+    yearly: yearRows, series
+  };
+}
+
+const IDXLIST = (ROOT.list || []).map(x => x.key);
+const SERIES_KEYS = ['price', 'total'];
+const M = {};
+IDXLIST.forEach(ik => {
+  M[ik] = {};
+  SERIES_KEYS.forEach(k => { M[ik][k] = analyze(ROOT.indices[ik][k].series); });
+});
+let CURIDX = IDXLIST[0] || 'dividend';
+let CURK = 'total';
+let mainChart, devChart, cmpChart;
+const VIEW = {i0:0, i1:0};
+
+const meta = () => ROOT.indices[CURIDX][CURK];
+
+const SB_GROUPS = [['dividend','红利指数'],['industry','行业指数']];
+function buildSidebar(){
+  const sb = document.getElementById('sidebar');
+  if (!sb || !ROOT.list) return;
+  sb.querySelectorAll('.sb-item, .sb-group').forEach(n => n.remove());
+  SB_GROUPS.forEach(([g, label]) => {
+    const items = ROOT.list.filter(x => (x.group || 'dividend') === g);
+    if (!items.length) return;
+    const h = document.createElement('div');
+    h.className = 'sb-group';
+    h.textContent = label;
+    sb.appendChild(h);
+    items.forEach(it => {
+      const b = document.createElement('button');
+      b.className = 'sb-item';
+      b.dataset.key = it.key;
+      b.innerHTML = it.name + '<span class="sb-code">' + (it.priceCode || '') + '</span>';
+      b.addEventListener('click', () => selectIndex(it.key));
+      sb.appendChild(b);
+    });
+  });
+}
+
+const shortFundName = n => (n || '').replace('交易型开放式指数证券投资基金', 'ETF');
+function renderFunds(){
+  const body = document.getElementById('fundBody');
+  const hint = document.getElementById('fundHint');
+  if (!body || !hint) return;
+  const funds = (ROOT.indices[CURIDX] && ROOT.indices[CURIDX].funds) || [];
+  if (!funds.length){
+    hint.textContent = '官网暂未收录跟踪产品';
+    body.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#98a2ab">暂无数据</td></tr>';
+    return;
+  }
+  const etfs = funds.filter(f => f.type === 'ETF');
+  const show = etfs.length ? etfs : funds;
+  hint.textContent = etfs.length
+    ? `共 ${etfs.length} 只场内 ETF · 以该指数为标的`
+    : `该指数暂无场内 ETF，以下为 ${funds.length} 只跟踪基金（场外）`;
+  body.innerHTML = show.map(f => `
+    <tr>
+      <td>${f.code}</td>
+      <td title="${f.name}">${shortFundName(f.name)}</td>
+      <td>${f.type}</td>
+      <td>${f.aum ? f.aum.toFixed(2) : '—'}</td>
+    </tr>`).join('');
+}
+
+function updateMethodMeta(){
+  const p = ROOT.indices[CURIDX].price, t = ROOT.indices[CURIDX].total;
+  const a = document.getElementById('mdPriceCode'); if (a) a.textContent = p.code;
+  const b = document.getElementById('mdTotalCode'); if (b) b.textContent = t.code;
+  const s = document.getElementById('mdStartDate'); if (s) s.textContent = M[CURIDX].price.start;
+}
+
+function selectIndex(key){
+  if (!ROOT.indices || !ROOT.indices[key]) return;
+  CURIDX = key;
+  document.querySelectorAll('#sidebar .sb-item').forEach(n =>
+    n.classList.toggle('on', n.dataset.key === key));
+  const bn = document.getElementById('brandName');
+  if (bn) bn.textContent = ROOT.indices[key].name + ' · 趋势观测';
+  updateMethodMeta();
+  CURK = 'total';
+  document.querySelectorAll('#switch button').forEach(x => x.classList.toggle('on', x.dataset.k === CURK));
+  document.querySelectorAll('#presets button').forEach(x => x.classList.toggle('on', x.dataset.y === '0'));
+  initRange(M[CURIDX][CURK]);
+  render();
+  drawCmp();
+  renderFunds();
+  setStatus('官方快照 · ' + M[CURIDX].total.end, false);
+}
+
+function setStatus(text, live){
+  document.getElementById('statusText').textContent = text;
+  document.getElementById('dot').style.background = live ? '#2c7a5f' : '#b8893b';
+}
+
+function render(){
+  const d = M[CURIDX][CURK], m = meta();
+  const up = d.lastChange >= 0;
+
+  document.getElementById('brandCode').textContent = m.code;
+  document.getElementById('heroName').textContent = m.name + ' · 十年对数回归';
+  document.getElementById('kCagrNote').textContent = m.label + '，' + m.note;
+
+  document.getElementById('period').textContent =
+    `${d.start} — ${d.end} · ${d.n.toLocaleString('zh-CN')} 个交易日`;
+  document.getElementById('lastPrice').textContent = fmt(d.lastClose);
+  const chgEl = document.getElementById('lastChg');
+  chgEl.textContent = (up?'▲ ':'▼ ') + pct(d.lastChange);
+  chgEl.className = 'chg' + (up ? '' : ' down');
+
+  document.getElementById('hTrend').textContent = pct(d.trendCagr);
+  document.getElementById('hR2').textContent = d.r2.toFixed(3);
+  document.getElementById('hDev').textContent = pct(d.devLast);
+  document.getElementById('hDev').style.color = d.devLast >= 0 ? '#f0a99f' : '#8fd0b8';
+
+  document.getElementById('kZ').textContent = (d.zLast>=0?'+':'') + d.zLast.toFixed(2) + 'σ';
+  document.getElementById('kZ').className = 'v ' + cls(d.zLast);
+  const posText = d.zLast > 1.5 ? '显著高于趋势' : d.zLast > 0.5 ? '略高于趋势'
+    : d.zLast > -0.5 ? '贴近趋势线' : d.zLast > -1.5 ? '略低于趋势' : '显著低于趋势';
+  document.getElementById('kZNote').textContent =
+    `${posText} · 偏离度处于 ${(d.pctRank*100).toFixed(0)}% 历史分位`;
+
+  document.getElementById('kCagr').textContent = pct(d.cagr);
+  document.getElementById('kCagr').className = 'v ' + cls(d.cagr);
+  document.getElementById('kBand').textContent =
+    `${fmt(d.trendLast*Math.exp(-d.sigma),0)} – ${fmt(d.trendLast*Math.exp(d.sigma),0)}`;
+  document.getElementById('kSigma').textContent = (d.sigma*100).toFixed(1) + '%';
+  document.getElementById('kDd').textContent = `${(d.mdd*100).toFixed(1)}% / ${(d.curDd*100).toFixed(1)}%`;
+  document.getElementById('kHi').textContent = fmt(d.hi);
+
+  document.getElementById('eq').innerHTML =
+    `ln(P) = <em>${d.b0.toFixed(4)}</em> + <em>${d.b1.toFixed(5)}</em> · t`;
+  document.getElementById('sPeriod').textContent = `${d.start} → ${d.end}`;
+  document.getElementById('sN').textContent = `${d.n} / ${d.years.toFixed(2)} 年`;
+  document.getElementById('sTrend').textContent = fmt(d.trendLast);
+  document.getElementById('sDev').textContent = pct(d.devLast);
+  document.getElementById('sPct').textContent = (d.pctRank*100).toFixed(1) + '%';
+  document.getElementById('sSigma').textContent = (d.sigma*100).toFixed(2) + '%';
+  document.getElementById('footDate').textContent =
+    `${M[CURIDX].price.end}（价格）/ ${M[CURIDX].total.end}（全收益）`;
+
+  const tb = document.getElementById('yearBody');
+  tb.innerHTML = d.yearly.map(r => `
+    <tr>
+      <td>${r.year}</td>
+      <td>${fmt(r.close)}</td>
+      <td><span class="pill ${r.ret>=0?'up':'down'}">${pct(r.ret,1)}</span></td>
+      <td class="${r.dev>=0?'pos':'neg'}">${pct(r.dev,1)}</td>
+    </tr>`).join('');
+
+  drawMain(d, VIEW.i0, VIEW.i1);
+  drawDev(d, VIEW.i0, VIEW.i1);
+  paintRange(d);
+}
+
+function drawMain(d, i0, i1){
+  const win = d.series.slice(i0, i1+1);
+  const step = Math.max(1, Math.ceil(win.length/900));
+  const idx = [];
+  for (let i=0;i<win.length;i+=step) idx.push(i);
+  if (idx[idx.length-1] !== win.length-1) idx.push(win.length-1);
+  const labels = idx.map(i=>win[i][0]);
+  const close = idx.map(i=>win[i][1]);
+  const t0 = new Date(d.start+'T00:00:00');
+  const spanDays = (new Date(win[win.length-1][0]+'T00:00:00') - new Date(win[0][0]+'T00:00:00'))/86400000;
+  const trend = idx.map(i=>{
+    const t = (new Date(win[i][0]+'T00:00:00') - t0)/86400000/365.25;
+    return Math.exp(d.b0 + d.b1*t);
+  });
+  const s = d.sigma;
+  const u1 = trend.map(v=>v*Math.exp(s)), l1 = trend.map(v=>v*Math.exp(-s));
+  const u2 = trend.map(v=>v*Math.exp(2*s)), l2 = trend.map(v=>v*Math.exp(-2*s));
+
+  if (mainChart) mainChart.destroy();
+  mainChart = new Chart(document.getElementById('mainChart'), {
+    type:'line',
+    data:{labels, datasets:[
+      {label:'指数', data:close, borderColor:'#0f3d56', borderWidth:1.7, pointRadius:0, tension:.05, order:1},
+      {label:'趋势', data:trend, borderColor:'#b8893b', borderWidth:1.8, borderDash:[6,4], pointRadius:0, order:2},
+      {label:'+2σ', data:u2, borderColor:'transparent', backgroundColor:'rgba(184,137,59,.10)', pointRadius:0, fill:'+1', order:5},
+      {label:'-2σ', data:l2, borderColor:'transparent', backgroundColor:'transparent', pointRadius:0, order:6},
+      {label:'+1σ', data:u1, borderColor:'rgba(184,137,59,.35)', borderWidth:1, borderDash:[3,4], pointRadius:0, fill:'+1', backgroundColor:'rgba(184,137,59,.14)', order:3},
+      {label:'-1σ', data:l1, borderColor:'rgba(184,137,59,.35)', borderWidth:1, borderDash:[3,4], pointRadius:0, order:4}
+    ]},
+    options:{
+      responsive:true, maintainAspectRatio:false, animation:false,
+      interaction:{mode:'index', intersect:false},
+      plugins:{
+        legend:{display:false},
+        tooltip:{
+          backgroundColor:'#12293a', padding:10, titleFont:{size:11}, bodyFont:{size:11.5},
+          callbacks:{
+            title:items=>items[0].label,
+            label:ctx=>{
+              const i = ctx.dataIndex;
+              if (ctx.dataset.label === '指数') return ' 收盘 ' + fmt(ctx.parsed.y) + '（偏离 ' + pct(close[i]/trend[i]-1) + '）';
+              if (ctx.dataset.label === '趋势') return ' 趋势 ' + fmt(trend[i]);
+              return null;
+            }
+          },
+          filter:item=>item.dataset.label==='指数'||item.dataset.label==='趋势'
+        }
+      },
+      scales:{
+        x:{grid:{display:false}, ticks:{maxTicksLimit:8, font:{size:10.5}, color:'#8b96a0',
+            callback:function(v){ const l=this.getLabelForValue(v); return spanDays < 400 ? l.slice(2) : l.slice(0,4); }}},
+        y:{type:'logarithmic', grid:{color:'#ece7db'}, border:{display:false},
+           ticks:{color:'#8b96a0', font:{size:10.5}, callback:v=>fmt(v,0)}}
+      }
+    }
+  });
+}
+
+function drawDev(d, i0, i1){
+  const win = d.series.slice(i0, i1+1);
+  const step = Math.max(1, Math.ceil(win.length/420));
+  const idx = [];
+  for (let i=0;i<win.length;i+=step) idx.push(i);
+  if (idx[idx.length-1] !== win.length-1) idx.push(win.length-1);
+  const labels = idx.map(i=>win[i][0]);
+  const spanDays = (new Date(win[win.length-1][0]+'T00:00:00') - new Date(win[0][0]+'T00:00:00'))/86400000;
+  const vals = idx.map(i=>{
+    const t = (new Date(win[i][0]+'T00:00:00') - new Date(d.start+'T00:00:00'))/86400000/365.25;
+    return (win[i][1]/Math.exp(d.b0+d.b1*t)-1)*100;
+  });
+  const colors = vals.map(v=> v>=0 ? 'rgba(184,58,46,.62)' : 'rgba(44,122,95,.62)');
+  const sPct = (Math.expm1(d.sigma)*100);
+  const sPct2 = (Math.expm1(2*d.sigma)*100);
+
+  if (devChart) devChart.destroy();
+  devChart = new Chart(document.getElementById('devChart'), {
+    type:'bar',
+    data:{labels, datasets:[
+      {label:'偏离', data:vals, backgroundColor:colors, borderWidth:0, barPercentage:1, categoryPercentage:.92},
+      {label:'+1σ', data:vals.map(()=>sPct), type:'line', borderColor:'rgba(184,137,59,.55)', borderWidth:1, borderDash:[4,4], pointRadius:0},
+      {label:'-1σ', data:vals.map(()=>-sPct), type:'line', borderColor:'rgba(184,137,59,.55)', borderWidth:1, borderDash:[4,4], pointRadius:0}
+    ]},
+    options:{
+      responsive:true, maintainAspectRatio:false, animation:false,
+      plugins:{legend:{display:false},
+        tooltip:{backgroundColor:'#12293a', padding:9, bodyFont:{size:11},
+          filter:i=>i.datasetIndex===0,
+          callbacks:{label:c=>' 偏离趋势 '+(c.parsed.y>=0?'+':'')+c.parsed.y.toFixed(2)+'%'}}},
+      scales:{
+        x:{grid:{display:false}, ticks:{maxTicksLimit:6, font:{size:10}, color:'#8b96a0',
+           callback:function(v){ const l=this.getLabelForValue(v); return spanDays < 400 ? l.slice(2) : l.slice(0,4); }}},
+        y:{grid:{color:'#ece7db'}, border:{display:false}, suggestedMin:-sPct2*1.05, suggestedMax:sPct2*1.05,
+           ticks:{color:'#8b96a0', font:{size:10}, callback:v=>v+'%'}}
+      }
+    }
+  });
+}
+
+function drawCmp(){
+  const c = ROOT.indices[CURIDX].compare;
+  const step = Math.max(1, Math.ceil(c.length/900));
+  const idx = [];
+  for (let i=0;i<c.length;i+=step) idx.push(i);
+  if (idx[idx.length-1] !== c.length-1) idx.push(c.length-1);
+  const labels = idx.map(i=>c[i][0]);
+  const price = idx.map(i=>c[i][1]);
+  const total = idx.map(i=>c[i][2]);
+
+  if (cmpChart) cmpChart.destroy();
+  cmpChart = new Chart(document.getElementById('cmpChart'), {
+    type:'line',
+    data:{labels, datasets:[
+      {label:'价格指数', data:price, borderColor:'#8b96a0', borderWidth:1.4, pointRadius:0, tension:.05, order:2},
+      {label:'全收益', data:total, borderColor:'#0f3d56', borderWidth:1.8, pointRadius:0, tension:.05,
+       fill:'-1', backgroundColor:'rgba(184,137,59,.18)', order:1}
+    ]},
+    options:{
+      responsive:true, maintainAspectRatio:false, animation:false,
+      interaction:{mode:'index', intersect:false},
+      plugins:{legend:{display:false},
+        tooltip:{backgroundColor:'#12293a', padding:10, titleFont:{size:11}, bodyFont:{size:11.5},
+          callbacks:{
+            title:items=>items[0].label,
+            label:ctx=>' ' + ctx.dataset.label + ' ' + fmt(ctx.parsed.y) + '（' + pct(ctx.parsed.y/100-1) + '）',
+            footer:items=>{
+              const i = items[0].dataIndex;
+              return '分红再投资累计多出 ' + ((total[i]-price[i])/price[i]*100).toFixed(1) + '%';
+            }
+          },
+          footerFont:{size:11}
+        }
+      },
+      scales:{
+        x:{grid:{display:false}, ticks:{maxTicksLimit:8, font:{size:10.5}, color:'#8b96a0',
+            callback:function(v){ return this.getLabelForValue(v).slice(0,4); }}},
+        y:{grid:{color:'#ece7db'}, border:{display:false},
+           ticks:{color:'#8b96a0', font:{size:10.5}, callback:v=>v}}
+      }
+    }
+  });
+}
+
+const rMin = () => document.getElementById('rMin');
+const rMax = () => document.getElementById('rMax');
+
+function setThumbZ(n){
+  rMin().style.zIndex = VIEW.i0 > n-1-VIEW.i1 ? 6 : 3;
+  rMax().style.zIndex = 4;
+}
+
+function initRange(d){
+  const n = d.series.length;
+  rMin().max = n-1; rMax().max = n-1;
+  VIEW.i0 = 0; VIEW.i1 = n-1;
+  rMin().value = VIEW.i0; rMax().value = VIEW.i1;
+  setThumbZ(n);
+}
+
+function paintRange(d){
+  const n = d.series.length;
+  const p0 = VIEW.i0/(n-1)*100, p1 = VIEW.i1/(n-1)*100;
+  const fill = document.getElementById('rFill');
+  fill.style.left = p0 + '%';
+  fill.style.width = Math.max(0, p1-p0) + '%';
+
+  const a = d.series[VIEW.i0], b = d.series[VIEW.i1];
+  const yrs = (new Date(b[0]+'T00:00:00') - new Date(a[0]+'T00:00:00'))/86400000/365.25;
+  const ret = b[1]/a[1] - 1;
+  let hi = a[1], lo = a[1];
+  for (let i=VIEW.i0;i<=VIEW.i1;i++){ const v=d.series[i][1]; if (v>hi) hi=v; if (v<lo) lo=v; }
+  const ann = yrs >= 0.25 ? Math.pow(1+ret, 1/yrs)-1 : null;
+
+  document.getElementById('rbInfo').innerHTML =
+    `<b>${a[0]}</b> — <b>${b[0]}</b> · ${VIEW.i1-VIEW.i0+1} 个交易日 · 区间涨跌 <b>${pct(ret)}</b>` +
+    (ann === null ? '' : ` · 区间年化 <b>${pct(ann)}</b>`) +
+    ` · 区间最高 ${fmt(hi)} / 最低 ${fmt(lo)}`;
+}
+
+let rangeRaf = null;
+function onRange(){
+  if (rangeRaf) return;
+  rangeRaf = requestAnimationFrame(()=>{
+    rangeRaf = null;
+    const d = M[CURIDX][CURK], n = d.series.length, a = rMin(), b = rMax();
+    let i0 = +a.value, i1 = +b.value;
+    if (i0 >= i1){
+      if (document.activeElement === a) i0 = Math.max(0, i1-1);
+      else i1 = Math.min(n-1, i0+1);
+    }
+    if (i0 >= i1 || (i0 === VIEW.i0 && i1 === VIEW.i1)) return;
+    VIEW.i0 = i0; VIEW.i1 = i1;
+    setThumbZ(n);
+    document.querySelectorAll('#presets button').forEach(x=>x.classList.remove('on'));
+    render();
+  });
+}
+
+function goPreset(yrs){
+  const d = M[CURIDX][CURK], n = d.series.length, end = d.series[n-1][0];
+  let i0 = 0;
+  if (yrs > 0){
+    const lim = new Date(new Date(end+'T00:00:00').getTime() - yrs*365.25*86400000).toISOString().slice(0,10);
+    const k = d.series.findIndex(x=>x[0] >= lim);
+    i0 = k < 0 ? 0 : k;
+  }
+  VIEW.i0 = i0; VIEW.i1 = n-1;
+  rMin().value = i0; rMax().value = n-1;
+  setThumbZ(n);
+  render();
+}
+
+rMin().addEventListener('input', onRange);
+rMax().addEventListener('input', onRange);
+document.getElementById('presets').addEventListener('click', e=>{
+  const b = e.target.closest('button[data-y]');
+  if (!b) return;
+  document.querySelectorAll('#presets button').forEach(x=>x.classList.toggle('on', x===b));
+  goPreset(+b.dataset.y);
+});
+
+document.getElementById('switch').addEventListener('click', e=>{
+  const b = e.target.closest('button[data-k]');
+  if (!b || b.dataset.k === CURK) return;
+  CURK = b.dataset.k;
+  document.querySelectorAll('#switch button').forEach(x=>x.classList.toggle('on', x.dataset.k===CURK));
+  document.querySelectorAll('#presets button').forEach(x=>x.classList.toggle('on', x.dataset.y==='0'));
+  initRange(M[CURIDX][CURK]);
+  render();
+});
+
+window.addEventListener('DOMContentLoaded', ()=>{
+  buildSidebar();
+  selectIndex(CURIDX);
+});
+</script>
+</body>
+</html>

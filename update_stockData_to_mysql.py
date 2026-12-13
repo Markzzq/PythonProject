@@ -31,7 +31,7 @@ MYSQL_CONFIG = {
     'charset': 'utf8mb4'
 }
 
-STOCK_LIST_FILE = 'stock_A_list.csv'
+STOCK_LIST_FILE = 'stock_A_list.xlsx'
 START_DATE = '2026-01-01'
 
 
@@ -255,7 +255,7 @@ def load_stock_list():
         print(f"未找到股票列表文件: {STOCK_LIST_FILE}")
         return []
     
-    df = pd.read_csv(STOCK_LIST_FILE)
+    df = pd.read_excel(STOCK_LIST_FILE, dtype=str)
     if '代码' not in df.columns or '名称' not in df.columns:
         print("股票列表文件格式不正确，缺少'代码'或'名称'列")
         return []

@@ -1,6 +1,7 @@
 import numpy as np
 import akshare as ak
 import pandas as pd
+from excel_io import save_excel
 import datetime
 import time
 
@@ -21,7 +22,7 @@ def get_stock_financial_report(filename):
     """
     start_time = time.time()
     
-    df_stock_list = pd.read_csv(filename)
+    df_stock_list = pd.read_excel(filename, dtype=str)
     df_stock = df_stock_list[['代码', '名称']]
     
     df_financial_metrics = pd.DataFrame()
@@ -81,8 +82,8 @@ def get_stock_financial_report(filename):
             continue
     
     # ========== 保存结果文件 ==========
-    file_financial = f"{END_DATE}_financial_report.csv"
-    df_financial_metrics.to_csv(file_financial, encoding="utf-8-sig", index=False)
+    file_financial = f"{END_DATE}_financial_report.xlsx"
+    save_excel(df_financial_metrics, file_financial)
     print(f"财报数据已保存到 {file_financial}")
     
     end_time = time.time()
@@ -490,4 +491,4 @@ def is_financial_healthy(df_metrics):
 
 
 if __name__ == '__main__':
-    get_stock_financial_report('stock_A_list.csv')
+    get_stock_financial_report('stock_A_list.xlsx')

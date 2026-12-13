@@ -66,6 +66,7 @@ BIAS(6)           乖离率                           超跌<-5买入 / 超涨>5
 """
 
 import pandas as pd
+from excel_io import save_excel
 import numpy as np
 import datetime
 import warnings
@@ -1025,8 +1026,8 @@ def analyze_all_etfs():
         print(df_summary.to_string(index=False))
         
         timestamp = datetime.datetime.now().strftime('%Y%m%d_%H%M%S')
-        filename = f"etf_analysis_{timestamp}.csv"
-        df_csv.to_csv(filename, encoding='utf-8-sig', index=False)
+        filename = f"etf_analysis_{timestamp}.xlsx"
+        save_excel(df_csv, filename)
         print(f"\n分析结果已保存至: {filename}")
         
         print("\n" + "=" * 70)

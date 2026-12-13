@@ -42,8 +42,8 @@ STOCK_MYSQL_CONFIG = {
     'charset': 'utf8mb4'
 }
 
-ETF_LIST_FILE = 'etf_core_list.csv'
-STOCK_LIST_FILE = 'stock_A_list.csv'
+ETF_LIST_FILE = 'etf_core_list.xlsx'
+STOCK_LIST_FILE = 'stock_A_list.xlsx'
 ETF_START_DATE = '2025-01-01'
 STOCK_START_DATE = '2026-01-01'
 
@@ -145,6 +145,25 @@ def _ensure_tables(conn, cursor, codes_to_create, prefix):
             cursor.execute(create_sql)
         except Exception as e:
             print(f"创建表 {table_name} 失败: {e}")
+
+
+# ============================================================
+# 删除表（清理已不在列表中的标的的全部历史数据）
+# ============================================================
+def _drop_tables(conn, cursor, codes, prefix):
+    """删除 codes 对应的所有表，返回成功删除的表数量"""
+    dropped = 0
+    for code in codes:
+        table_name = f'{prefix}_{code}'
+        try:
+            cursor.execute(f"DROP TABLE IF EXISTS `{table_name}`")
+            dropped += 1
+            print(f"  已删除表: {table_name}")
+        except Exception as e:
+            print(f"删除表 {table_name} 失败: {e}")
+    if dropped > 0:
+        conn.commit()
+    return dropped
 
 
 # ============================================================
@@ -296,7 +315,11 @@ def _load_list(file_path):
     if not os.path.exists(file_path):
         print(f"未找到列表文件: {file_path}")
         return []
-    df = pd.read_csv(file_path)
+    # 按扩展名读取列表（股票列表为 .xlsx，ETF 列表仍为 .csv）
+    if str(file_path).lower().endswith(('.xlsx', '.xls')):
+        df = pd.read_excel(file_path, dtype=str)
+    else:
+        df = pd.read_csv(file_path)
     if '代码' not in df.columns or '名称' not in df.columns:
         print(f"列表文件格式不正确，缺少'代码'或'名称'列: {file_path}")
         return []
@@ -359,13 +382,17 @@ def update_etf_daily_data():
         if batch_count > 0:
             conn.commit()
 
-        cursor.close()
-
         # ④ 对比差异
         existing_codes = {c for c in table_info}
         removed_etfs = sorted(list(existing_codes - current_codes))
         new_etfs = sorted(list(current_codes - existing_codes))
 
+        # ⑤ 删除已不在列表中的ETF对应的表（清除其全部历史数据）
+        if removed_etfs:
+            print(f"\n删除已不在列表中的ETF对应的表 ({len(removed_etfs)} 个)...")
+            _drop_tables(conn, cursor, removed_etfs, 'etf')
+
+        cursor.close()
         conn.close()
 
         print("\n" + "=" * 60)
@@ -379,12 +406,12 @@ def update_etf_daily_data():
             for c in new_etfs:
                 print(f"  - {c}")
         if removed_etfs:
-            print(f"\n已从列表移除但数据库中保留历史数据的ETF ({len(removed_etfs)} 个):")
+            print(f"\n已从列表移除并已删除数据库对应表的ETF ({len(removed_etfs)} 个):")
             for c in removed_etfs:
                 print(f"  - {c}")
 
         print("\n" + "=" * 60)
-        print("注意: 从列表中移除的ETF不会删除数据库中的历史数据")
+        print("注意: 从列表中移除的ETF，其在数据库中的历史数据已一并删除")
         print("=" * 60)
 
         return {
@@ -485,13 +512,17 @@ def update_stock_daily_data():
         print(f"  全部完成! 总耗时 {elapsed_total:.0f}s  "
               f"平均 {total_processed/elapsed_total:.1f} 只/秒")
 
-        cursor.close()
-
         # ④ 对比差异
         existing_codes = {c for c in table_info}
         removed_stocks = sorted(list(existing_codes - current_codes))
         new_stocks = sorted(list(current_codes - existing_codes))
 
+        # ⑤ 删除已不在列表中的股票对应的表（清除其全部历史数据）
+        if removed_stocks:
+            print(f"\n删除已不在列表中的股票对应的表 ({len(removed_stocks)} 个)...")
+            _drop_tables(conn, cursor, removed_stocks, 'stock')
+
+        cursor.close()
         bs.logout()
         conn.close()
 
@@ -506,12 +537,12 @@ def update_stock_daily_data():
             for c in new_stocks:
                 print(f"  - {c}")
         if removed_stocks:
-            print(f"\n已从列表移除但数据库中保留历史数据的股票 ({len(removed_stocks)} 个):")
+            print(f"\n已从列表移除并已删除数据库对应表的股票 ({len(removed_stocks)} 个):")
             for c in removed_stocks:
                 print(f"  - {c}")
 
         print("\n" + "=" * 60)
-        print("注意: 从列表中移除的股票不会删除数据库中的历史数据")
+        print("注意: 从列表中移除的股票，其在数据库中的历史数据已一并删除")
         print("=" * 60)
 
         return {

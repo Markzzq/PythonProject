@@ -1,6 +1,7 @@
 #-*- coding:utf-8 -*-    --------------Ashare 股票行情数据双核心版( https://github.com/mpquant/Ashare ) 
 import json,requests,datetime
 import pandas as pd
+from excel_io import save_excel
 import schedule
 
 #腾讯日线
@@ -65,7 +66,7 @@ def get_price(code, end_date='',count=10, frequency='1d', fields=[]):        #�
 
 # 实时读取日内分时数据
 def task():
-    df_stock_list = pd.read_csv('stock_A_list.csv')
+    df_stock_list = pd.read_excel('stock_A_list.xlsx', dtype=str)
     df_stock = df_stock_list[['代码', '名称']][266:350]
 
     for row_index, row in df_stock.iterrows():
@@ -110,8 +111,8 @@ def task():
 
     print(dfResult)
     timestamp = datetime.datetime.now()
-    filename = f"result_{timestamp}.csv"
-    dfResult.to_csv(filename, encoding='utf-8-sig')
+    filename = f"result_{timestamp}.xlsx"
+    save_excel(dfResult, filename)
 
 
 # 设定任务 读取实时股票数据 循环执行

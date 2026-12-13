@@ -1,6 +1,7 @@
 import numpy as np
 import akshare as ak
 import pandas as pd
+from excel_io import save_excel
 import datetime
 import time
 import schedule
@@ -24,7 +25,7 @@ def coreSearch(filename):
     start_time = time.time()
 
     # 读取股票列表   294以前是北交所
-    df_stock_list = pd.read_csv('core_stock_list.csv')
+    df_stock_list = pd.read_excel(filename, dtype=str)
     df_stock = df_stock_list[['代码', '名称']]
 
     dfCore = pd.DataFrame(data=None, columns=['stock', 'name', 'open', 'close', 'pctChg', 'turn', 'bias', '题材'])
@@ -201,10 +202,10 @@ def coreSearch(filename):
     end_time = time.time()
     print(f"coreAnalysis运行时间：{end_time - start_time}秒")
 
-    #### 结果集输出到csv文件 ####
-    file_Name = f"{END_DATE}_Stock_Core.csv"
+    #### 结果集输出到xlsx文件 ####
+    file_Name = f"{END_DATE}_Stock_Core.xlsx"
 
-    dfCore.to_csv(file_Name, encoding="utf-8-sig", index=False)
+    save_excel(dfCore, file_Name)
 
 
 
@@ -213,7 +214,7 @@ def coreSearch(filename):
 
 if __name__ == '__main__':
 
-    coreSearch('stock_core_list.csv')
+    coreSearch('stock_core_list.xlsx')
 
 
 

@@ -1,6 +1,7 @@
 import numpy as np
 import akshare as ak
 import pandas as pd
+from excel_io import save_excel
 import datetime
 import time
 import utils
@@ -53,7 +54,7 @@ END_DATE = datetime.datetime.now().strftime('%Y-%m-%d')
 def findGoodETF(filename):
     start_time = time.time()
 
-    df_etf_list = pd.read_csv(filename)
+    df_etf_list = pd.read_excel(filename, dtype=str)
     df_etf = df_etf_list[['代码', '名称']]
 
     # anyData = {'stock': '00', 'name': 'name', 'OPEN': 'open', 'CLOSE': 'close', 'pctChg': 'pctChg', 'turn': 'turn', 'bias': 'ma5bias'}
@@ -197,17 +198,17 @@ def findGoodETF(filename):
     end_time = time.time()
     print(f"findGoodETF运行时间：{end_time - start_time}秒")
 
-    #### 结果集输出到csv文件 ####
-    file_Reverse = f"{END_DATE}_ETF_Reverse.csv"
-    file_Best7 = f"{END_DATE}_ETF_Best7.csv"
-    file_Best30 = f"{END_DATE}_ETF_Best30.csv"
-    file_Top = f"{END_DATE}_ETF_Top.csv"
+    #### 结果集输出到xlsx文件 ####
+    file_Reverse = f"{END_DATE}_ETF_Reverse.xlsx"
+    file_Best7 = f"{END_DATE}_ETF_Best7.xlsx"
+    file_Best30 = f"{END_DATE}_ETF_Best30.xlsx"
+    file_Top = f"{END_DATE}_ETF_Top.xlsx"
 
 
-    dfReverse.to_csv(file_Reverse, encoding="utf-8-sig", index=False)
-    dfBest7.to_csv(file_Best7, encoding="utf-8-sig", index=False)
-    dfBest30.to_csv(file_Best30, encoding="utf-8-sig", index=False)
-    dfTop.to_csv(file_Top, encoding="utf-8-sig", index=False)
+    save_excel(dfReverse, file_Reverse)
+    save_excel(dfBest7, file_Best7)
+    save_excel(dfBest30, file_Best30)
+    save_excel(dfTop, file_Top)
 
 
 
@@ -216,7 +217,7 @@ def findGoodETF(filename):
 
 if __name__ == '__main__':
 
-    findGoodETF('etf_A_list.csv')
+    findGoodETF('etf_A_list.xlsx')
 
 
 

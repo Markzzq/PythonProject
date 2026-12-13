@@ -1,0 +1,798 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>环境治理板块深度研究报告：高股息低估值之谜</title>
+<style>
+/* ========== Reset & Base ========== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { min-height: 100%; }
+body {
+  position: relative;
+  font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", "Noto Sans SC", sans-serif;
+  color: #134e4a;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 40px 24px;
+  background: linear-gradient(160deg, #f5fcfa 0%, #ffffff 45%, #c3e8db 100%);
+  min-height: 100vh;
+}
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 45% 35% at 12% 8%, rgba(255,255,255,0.55) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 30% at 88% 90%, rgba(255,255,255,0.45) 0%, transparent 55%);
+}
+body > * { position: relative; z-index: 1; }
+
+/* ========== 封面 ========== */
+.title {
+  position: relative; overflow: hidden;
+  padding: 56px 40px; text-align: center;
+  background: linear-gradient(135deg, #0f766e 0%, #14b8a6 50%, #2dd4bf 100%);
+  color: #ffffff; border-radius: 16px; margin-bottom: 24px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+}
+.title::before {
+  content: ''; position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 70% 55% at 18% 82%, rgba(255,255,255,0.12) 0%, transparent 60%),
+    radial-gradient(ellipse 55% 40% at 82% 18%, rgba(255,255,255,0.08) 0%, transparent 55%);
+  pointer-events: none;
+}
+.title > * { position: relative; z-index: 1; }
+.title h1 { font-size: 28px; font-weight: 800; margin: 0 0 14px 0; letter-spacing: 1px; color: #ffffff; }
+.title .accent-line { width: 48px; height: 3px; background: rgba(255,255,255,0.85); margin: 0 auto 18px; border-radius: 2px; }
+.title p { font-size: 15px; color: rgba(255,255,255,0.85); margin: 0; line-height: 1.7; }
+.title .badge-row { margin-top: 18px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.title .badge { display: inline-block; padding: 4px 14px; border-radius: 20px; background: rgba(255,255,255,0.18); color: #ffffff; font-size: 12px; border: 1px solid rgba(255,255,255,0.35); }
+
+/* ========== 章节标题 ========== */
+h1.heading {
+  font-size: 28px; color: #0e6b57; margin: 36px 0 16px 0; font-weight: 700;
+  border-left: 4px solid #14b8a6; padding-left: 16px;
+}
+h2.heading {
+  font-size: 22px; color: #0e6b57; margin: 28px 0 12px; padding-bottom: 8px;
+  border-bottom: 2px solid #bfe3d8; font-weight: 600;
+}
+h3.heading { font-size: 18px; color: #0a5041; margin: 20px 0 10px; font-weight: 600; }
+
+/* ========== 正文 / 列表 ========== */
+.paragraph { font-size: 15px; color: #134e4a; line-height: 1.9; margin: 0 0 16px 0; text-indent: 2em; }
+.paragraph.noindent { text-indent: 0; }
+.list { margin: 0 0 16px 0; padding-left: 24px; font-size: 15px; color: #134e4a; line-height: 1.9; }
+.list li { margin-bottom: 8px; }
+.list li::marker { color: #14b8a6; }
+.list strong { color: #0a5041; }
+
+/* ========== 正文区卡片容器 ========== */
+.doc-section {
+  background: #ffffff; border-radius: 14px; padding: 24px 28px; margin: 0 0 16px 0;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+}
+.doc-section.alt { background: #e2f4ee; box-shadow: none; }
+
+/* ========== callout ========== */
+.callout {
+  margin: 0 0 16px 0; padding: 16px 24px;
+  background: #e0f7f3; border-left: 4px solid #14b8a6; border-radius: 8px;
+}
+.callout[data-variant="warning"] { background: #FFF3E0; border-left-color: #d97706; }
+.callout[data-variant="quote"] { background: #f0fdfa; border-left-color: #14b8a6; }
+.callout[data-variant="tip"] { background: #E8F5E9; border-left-color: #16a34a; }
+.callout p { font-size: 15px; color: #134e4a; margin: 0; line-height: 1.8; }
+.callout p strong { color: #0a5041; }
+
+/* ========== 表格 ========== */
+.table-wrap {
+  background: #ffffff; border-radius: 12px; box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+  overflow: hidden; margin: 0 0 16px 0;
+}
+.table-caption {
+  padding: 12px 16px;
+  background: linear-gradient(135deg, #bfe3d8, #e0f7f3);
+  color: #0a5041; font-size: 14px; font-weight: 600; text-align: center;
+  border-bottom: 1px solid #cdeee7;
+}
+table.table { width: 100%; border-collapse: collapse; font-size: 13px; table-layout: fixed; }
+table.table thead th {
+  padding: 10px 12px; text-align: left; background: #bfe3d8; color: #0a5041;
+  font-weight: 700; border-bottom: 2px solid #cdeee7; word-break: break-word;
+}
+table.table tbody td { padding: 10px 12px; border-bottom: 1px solid #cdeee7; color: #134e4a; word-break: break-word; line-height: 1.6; }
+table.table tbody tr:last-child td { border-bottom: none; }
+table.table tbody tr:hover { background: #e0f7f3; }
+table.table td.num, table.table th.num { text-align: right; font-variant-numeric: tabular-nums; }
+table.table td.num { white-space: nowrap; }
+table.table td.num.combo { white-space: normal; }
+table.table td.center, table.table th.center { text-align: center; }
+table.table tr.hl td { background: #e6faf6; font-weight: 600; }
+.table-note { font-size: 12px; color: #5b8a85; padding: 10px 16px; line-height: 1.7; border-top: 1px dashed #cdeee7; }
+
+/* ========== 引用标记 ========== */
+.cite {
+  font-size: 11px; color: #0d9488; font-weight: 600; vertical-align: super;
+  margin-left: 2px; text-decoration: none; cursor: pointer;
+}
+.cite:hover { color: #0a5041; text-decoration: underline; }
+
+/* ========== 来源列表 ========== */
+.source-list { margin: 0 0 16px 0; }
+.source-list ol { padding-left: 20px; font-size: 13px; color: #5b8a85; line-height: 2.0; }
+.source-list ol li { margin-bottom: 6px; }
+.source-list ol li strong { color: #0e6b57; }
+.source-list .src-id { display: inline-block; width: 24px; font-weight: 700; color: #14b8a6; }
+.source-list .source-link { color: #0d9488; text-decoration: none; border-bottom: 1px solid rgba(20,184,166,0.35); }
+.source-list .source-link:hover { color: #0a5041; border-bottom-color: #0a5041; }
+
+/* ========== stat ========== */
+.stat-grid { display: flex; gap: 16px; margin: 0 0 16px 0; flex-wrap: wrap; }
+.stat {
+  flex: 1; min-width: 140px; text-align: center; padding: 22px 16px;
+  background: #ffffff; border-radius: 12px; box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+  border-top: 3px solid #14b8a6;
+}
+.stat .num { font-size: 26px; color: #14b8a6; font-weight: 800; line-height: 1.1; }
+.stat .label { font-size: 12px; color: #5b8a85; margin-top: 6px; }
+
+/* ========== timeline ========== */
+.timeline { list-style: none; padding: 0; margin: 0 0 16px 0; }
+.timeline li {
+  position: relative; padding-left: 28px; padding-bottom: 18px;
+  border-left: 2px solid #e0f7f3; margin-left: 6px;
+}
+.timeline li:last-child { border-left-color: transparent; padding-bottom: 0; }
+.timeline li::before {
+  content: ''; position: absolute; left: -7px; top: 5px;
+  width: 12px; height: 12px; border-radius: 50%;
+  background: #14b8a6; border: 2px solid #f1faf7; box-shadow: 0 0 0 2px #e0f7f3;
+}
+.timeline strong { font-size: 14px; color: #0d9488; }
+.timeline p { font-size: 15px; color: #134e4a; margin: 4px 0 0 0; line-height: 1.8; }
+
+/* ========== card ========== */
+.card-grid { display: flex; gap: 16px; margin: 0 0 16px 0; flex-wrap: wrap; }
+.card {
+  flex: 1; min-width: 220px; background: #ffffff; padding: 22px;
+  border-radius: 12px; box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+  border-top: 3px solid #14b8a6;
+}
+.card h3 { font-size: 17px; color: #0e6b57; margin: 0 0 10px 0; font-weight: 700; }
+.card p { font-size: 14px; color: #5b8a85; margin: 0 0 8px 0; line-height: 1.75; }
+.card p b { color: #134e4a; }
+
+/* ========== 图表组件（通用类） ========== */
+.chart-row { display: flex; gap: 6px; align-items: flex-end; height: 120px; margin: 6px 0 10px 0; }
+.chart-row .bar { flex: 1; border-radius: 3px 3px 0 0; min-height: 4px; background: linear-gradient(180deg, #14b8a6, #e0f7f3); }
+.chart-labels { display: flex; gap: 6px; margin-top: 2px; }
+.chart-labels span { flex: 1; text-align: center; font-size: 10px; color: #5b8a85; }
+.stat-inline { display: flex; gap: 24px; margin-top: 12px; padding-top: 12px; border-top: 1px solid #cdeee7; flex-wrap: wrap; }
+.stat-inline .item .v { font-size: 20px; font-weight: 800; color: #0a5041; }
+.stat-inline .item .l { font-size: 11px; color: #5b8a85; margin-top: 2px; }
+
+/* ========== 章节饰线 ========== */
+.divider { margin: 32px 0; text-align: center; user-select: none; }
+.divider .line { display: inline-block; width: 36px; height: 1px; vertical-align: middle; background: linear-gradient(to right, transparent, #e0f7f3); }
+.divider .line:last-child { background: linear-gradient(to left, transparent, #e0f7f3); }
+.divider .diamond { display: inline-block; width: 8px; height: 8px; margin: 0 12px; vertical-align: middle; transform: rotate(45deg); background: #14b8a6; border-radius: 1px; box-shadow: 0 0 0 2px #f1faf7; }
+
+/* ========== 尾页 ========== */
+.end_page {
+  margin-top: 24px; padding: 56px 24px; text-align: center;
+  background: linear-gradient(135deg, #bfe3d8 0%, #e0f7f3 100%); border-radius: 16px;
+}
+.end_page h1 { font-size: 28px; color: #0a5041; margin: 0 0 16px 0; font-weight: 800; }
+.end_page p { font-size: 15px; color: #5b8a85; margin: 0; line-height: 1.8; }
+
+/* ========== 问答块 ========== */
+.qa { background: #ffffff; border-radius: 12px; padding: 18px 22px; margin: 0 0 12px 0; box-shadow: 0 2px 12px rgba(0,0,0,0.05); border-left: 4px solid #14b8a6; }
+.qa .q { font-size: 15px; font-weight: 700; color: #0e6b57; margin-bottom: 8px; }
+.qa .a { font-size: 14px; color: #134e4a; line-height: 1.85; text-indent: 0; margin: 0; }
+
+/* ========== 标签 ========== */
+.tag { display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; vertical-align: middle; }
+.tag-blue { background: #e6faf6; color: #0d9488; }
+.tag-gold { background: #FFF3E0; color: #E65100; }
+.tag-green { background: #E8F5E9; color: #2E7D32; }
+.tag-red { background: #FCE4EC; color: #C62828; }
+
+/* ========== 响应式 ========== */
+@media screen and (max-width: 600px) {
+  body { padding: 16px !important; }
+  h1 { font-size: 22px !important; }
+  h2 { font-size: 18px !important; }
+  h3 { font-size: 16px !important; }
+  .stat-grid, .card-grid { flex-direction: column; }
+}
+
+/* ========== 打印优化 ========== */
+@media print {
+  body { padding: 0 !important; margin: 0 !important; background: #f1faf7; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  body::before { display: none; }
+  .title, .end_page { border-radius: 0; box-shadow: none; }
+  .doc-section, .card, .stat, .table-wrap { box-shadow: none; border: 1px solid #cdeee7; }
+  section { break-inside: auto !important; }
+}
+</style>
+</head>
+<body class="mode-doc" data-palette="teal">
+
+  <!-- ================= 封面 ================= -->
+  <section class="title">
+    <h1>环境治理板块深度研究报告</h1>
+    <div class="accent-line"></div>
+    <p>高股息、低估值、厚现金流之谜<br>——拆解垃圾焚烧与水务的"现金奶牛"生意，用 DCF 回答"值不值得买"</p>
+    <div class="badge-row">
+      <span class="badge">东方财富 · 环境治理板块（BK1235）</span>
+      <span class="badge">111 家成分股全扫描</span>
+      <span class="badge">数据截至 2026-12-11 收盘</span>
+    </div>
+  </section>
+
+  <!-- ================= 核心结论 ================= -->
+  <h1 class="heading" data-level="1">核心结论（先给答案）</h1>
+  <div class="doc-section">
+    <p class="paragraph noindent">你观察到的现象完全成立，而且可以量化：头部运营类公司的现金收益率（经营现金流/市值）约 <strong>14%</strong>，是十年期国债收益率（约 1.5%-1.65%<a class="cite" href="#source-6">[6]</a>）的 <strong>9 倍</strong>；股息率中位数 3.3%、14 家公司超过 3%；而市场只给 <strong>10-13 倍 PE、1.06 倍 PB</strong>。这不是数据错误，而是一套完整的商业逻辑与定价逻辑的错位——下面用九个问答直接给结论，论证过程见后文。</p>
+  </div>
+
+  <div class="qa">
+    <div class="q">Q1：这门生意是怎么赚钱的？</div>
+    <p class="a">政府按吨付处理费（行业平均约 70 元/吨）+ 上网售电（280 度以内 0.65 元/度）+ 供热蒸汽 + 炉渣资源化，一吨垃圾综合收入约 260-268 元、净利约 66 元、净利率约 27%<a class="cite" href="#source-2">[2]</a>。原料（垃圾）不要钱、还有人付费送来，本质是<strong>"政府定价、区域垄断、旱涝保收"的类公用事业</strong>。水务则是供水费+污水处理费，政府定价、3 年监管周期调价<a class="cite" href="#source-12">[12]</a>。</p>
+  </div>
+  <div class="qa">
+    <div class="q">Q2：为什么利润率显著高于一般行业？</div>
+    <p class="a">三重原因叠加：①<strong>特许经营带来的区域垄断</strong>（一个城市通常只有 1-2 个焚烧厂/水务运营商）；②<strong>成本结构刚性且原料免费</strong>，垃圾焚烧毛利率 40-55%、水务 28-44%（核心成本是折旧+人工+药剂，无原材料采购）；③<strong>政府补贴与增值税优惠</strong>（垃圾发电增值税即征即退 100%、所得税"三免三减半"）。核心 24 家公司毛利率中位数 38.7%、净利率中位数 19.4%<a class="cite" href="#source-1">[1]</a><a class="cite" href="#source-10">[10]</a>。</p>
+  </div>
+  <div class="qa">
+    <div class="q">Q3：为什么现金流比利润好这么多？</div>
+    <p class="a">这是重资产行业的会计特征：报表利润先扣掉了大额<strong>折旧摊销（非现金成本）</strong>，而现金实际留在公司。核心 24 家公司经营现金流/净利润中位数为 <strong>1.8 倍</strong><a class="cite" href="#source-1">[1]</a>；绿色动力 2025 年净利仅 6.18 亿，经营现金流却有 18.5 亿。同时 2019-2021 年"跑马圈地"结束后资本开支断崖式下降——2026 年前三季度垃圾焚烧板块自由现金流从 0.1 亿暴增至 <strong>91.9 亿</strong>，水务从 -29.7 亿转正至 <strong>+18.4 亿</strong><a class="cite" href="#source-3">[3]</a>。</p>
+  </div>
+  <div class="qa">
+    <div class="q">Q4：为什么 PE 这么低（10 倍左右）？市场错了吗？</div>
+    <p class="a">五个真实压制因素：①焚烧率已达 85.54%，<strong>成长故事结束</strong><a class="cite" href="#source-5">[5]</a>；②<strong>国补退坡</strong>（0.65 元/度到期后回落至燃煤标杆价约 0.42 元，吨净利 66 元面临归零再分配）<a class="cite" href="#source-2">[2]</a>；③<strong>应收账款</strong>：客户是地方政府和电网，回款天数中位 190 天，财政承压期信用折价；④<strong>ROE 是杠杆幻觉</strong>（55.7% 负债率下 ROE 中位 9.6%，真实 ROIC 仅 5-7%）；⑤<strong>无机构资金+板块污名</strong>：基金配置占比仅 0.11%，为 2013 年以来最低<a class="cite" href="#source-3">[3]</a>，且板块内近半数工程类公司亏损，拖累整体形象。对照港股：全球最大的光大环境 PE 也仅约 8 倍、股息率 5.5%<a class="cite" href="#source-8">[8]</a><a class="cite" href="#source-9">[9]</a>——<strong>低 PE 是全球市场对"政府信用敞口+特许经营有期限"的一致定价，不是 A 股独有的错杀</strong>。</p>
+  </div>
+  <div class="qa">
+    <div class="q">Q5：从 DCF / 现金流模型看，是合理标的吗？</div>
+    <p class="a"><strong>是，但要按正确姿势算</strong>。关键在于：BOT 资产特许经营期 25-30 年、到期需移交政府，<strong>不能套永续增长模型</strong>。用"剩余年限年金"模型测算，绿色动力现价恰好等于"现金流打八折+剩余 18 年、无续签假设"的苛刻定价<a class="cite" href="#source-1">[1]</a>——即市场把到期资产当作"清零"处理。而现实中到期项目大多续签或原厂重建，加上化债回款改善、分红率提升两个正在兑现的催化剂，<strong>当前价格提供了下有股息率兜底、上有 20-50% 重估空间的非对称结构</strong>。板块分红率仅 33%，距东吴证券测算的"资本开支降至维护性水平后 100%+ 的分红潜力"仍有巨大提升空间<a class="cite" href="#source-4">[4]</a>。</p>
+  </div>
+  <div class="qa">
+    <div class="q">Q6：那到底值不值得买？</div>
+    <p class="a">分三类：<strong>类债收息型</strong>（绿色动力、军信股份、三峰环境、洪城环境、兴蓉环境——股息率 3.5%-5.5%、适合替代债券仓位）；<strong>低估值+分红提升期权型</strong>（城发环境 PE 6.2 倍且 FCF 刚转正、旺能环境 8.8 倍——弹性最大）；<strong>整合成长型</strong>（瀚蓝环境收购粤丰后规模登顶、承诺分红每年增长 10%+；伟明环保高 ROE 但 2026 年利润下滑需等待企稳）。规避两类：应收账款周转超过 300 天且靠工程收入的公司、垃圾量吃不饱的小型焚烧厂（行业分化已非常剧烈<a class="cite" href="#source-2">[2]</a>）。</p>
+  </div>
+
+  <div class="divider"><span class="line"></span><span class="diamond"></span><span class="line"></span></div>
+
+  <!-- ================= 第一章 板块全景 ================= -->
+  <h1 class="heading" data-level="1">一、板块全景：111 家公司，三种命运</h1>
+  <div class="doc-section">
+    <p class="paragraph">东方财富"环境治理"板块（BK1235）共 <strong>111 家公司，总市值约 5,985 亿元</strong>。但这个板块内部是三个完全不同的世界：真正的"现金奶牛"只占头部一成，尾部大量公司仍在为 PPP 时代的扩张还债。理解这个分层，是看懂板块估值的第一步。</p>
+    <div class="stat-grid">
+      <div class="stat"><div class="num">111 家</div><div class="label">板块成分股总数</div></div>
+      <div class="stat"><div class="num">65 家</div><div class="label">PE 为正的公司（其余近半数亏损或微利）</div></div>
+      <div class="stat"><div class="num">3,074 亿</div><div class="label">前 24 家核心公司合计市值（占板块过半）</div></div>
+      <div class="stat"><div class="num">242.5 亿</div><div class="label">核心 24 家 2025 年归母净利合计</div></div>
+    </div>
+    <p class="paragraph">板块的"低 PE 低 PB"印象，主要来自头部运营公司；而全板块 PE 中位数其实高达 22.7 倍、平均值 39 倍<a class="cite" href="#source-1">[1]</a>——因为有近半数公司不赚钱（京蓝科技、碧水源、节能铁汉、蒙草生态等历史 PPP/工程扩张暴雷户，PE 为负或数百倍）。这就是环境治理板块的"分层定价"：<strong>运营资产被当债券定价，工程资产被当地雷定价</strong>，两者混在一个板块里，造成整体观感混乱。</p>
+  </div>
+
+  <h2 class="heading" data-level="2">1.1 头部 10 家：市值与估值一览</h2>
+  <div class="table-wrap">
+    <div class="table-caption">表 1 · 环境治理板块市值前 10 大公司（2026-12-11 收盘）</div>
+    <table class="table" data-caption="环境治理板块市值前10大公司">
+      <thead>
+        <tr>
+          <th style="width:8%">代码</th>
+          <th style="width:11%">公司</th>
+          <th style="width:9%" class="num">市值(亿)</th>
+          <th style="width:8%" class="num">PE(TTM)</th>
+          <th style="width:7%" class="num">PB</th>
+          <th style="width:10%" class="num">股息率(近12月)</th>
+          <th style="width:47%">主营业务构成</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>603568</td><td>伟明环保</td><td class="num">269</td><td class="num">18.2</td><td class="num">1.80</td><td class="num">4.56%</td><td>垃圾焚烧运营+核心设备制造（全产业链），毛利率 50.9%；2026 年受镍冶炼新材料业务拖累利润下滑 34%</td></tr>
+        <tr class="hl"><td>600323</td><td>瀚蓝环境</td><td class="num">267</td><td class="num">12.1</td><td class="num">1.71</td><td class="num">3.29%</td><td>垃圾焚烧（并购粤丰后规模行业第一）+供水污水+燃气，2025 年营收 139.4 亿(+17%)</td></tr>
+        <tr><td>000598</td><td>兴蓉环境</td><td class="num">221</td><td class="num">10.8</td><td class="num">1.06</td><td class="num">3.17%</td><td>成都供水+污水处理全国扩张+垃圾焚烧渗滤液，2025 年营收 90.7 亿，区域垄断水务龙头</td></tr>
+        <tr><td>600008</td><td>首创环保</td><td class="num">200</td><td class="num">12.8</td><td class="num">0.94</td><td class="num">4.41%</td><td>水务(供水/污水/再生水)+垃圾焚烧+大气治理综合平台，2025 年营收 188.9 亿</td></tr>
+        <tr><td>601158</td><td>重庆水务</td><td class="num">195</td><td class="num">22.7</td><td class="num">1.11</td><td class="num">2.48%</td><td>重庆供排水一体化，准公益水价导致 ROE 仅 4.6%，PE 偏高属盈利压制而非资产优质</td></tr>
+        <tr><td>002266</td><td>浙富控股</td><td class="num">190</td><td class="num">9.3</td><td class="num">1.42</td><td class="num">2.75%</td><td>核电/水电设备+危废资源化，非垃圾焚烧水务主业（现金流特征不同，本文分析中单列）</td></tr>
+        <tr><td>300140</td><td>节能环境</td><td class="num">153</td><td class="num">17.0</td><td class="num">1.05</td><td class="num">2.43%</td><td>中节能集团旗下垃圾焚烧+环保装备，2025 年净利 8.71 亿(+44%)</td></tr>
+        <tr><td>000685</td><td>中山公用</td><td class="num">144</td><td class="num">5.3</td><td class="num">0.72</td><td class="num">5.45%</td><td>中山供水+垃圾焚烧+市场租赁，持广发证券股权贡献大额投资收益（PE 5.3 属特殊利润结构）</td></tr>
+        <tr><td>601033</td><td>永兴股份</td><td class="num">142</td><td class="num">15.0</td><td class="num">1.28</td><td class="num">3.99%</td><td>广州环投集团，垃圾焚烧为主的纯运营标的，2026 年分红率已达 65.6%</td></tr>
+        <tr><td>603588</td><td>高能环境</td><td class="num">140</td><td class="num">10.0</td><td class="num">1.36</td><td class="num">2.61%</td><td>固废危废资源化（金属回收）+垃圾焚烧，2026Q3 净利 +86%，周期弹性大于公用事业属性</td></tr>
+      </tbody>
+    </table>
+    <div class="table-note">数据来源：东方财富行情/估值接口 2026-12-11 收盘数据<a class="cite" href="#source-1">[1]</a>；股息率=近 12 个月已实施现金分红合计/现价，由分红明细计算<a class="cite" href="#source-10">[10]</a>。</div>
+  </div>
+
+  <h2 class="heading" data-level="2">1.2 中游主力：区域运营型公司（这才是板块的"腰部现金牛"）</h2>
+  <div class="table-wrap">
+    <div class="table-caption">表 2 · 市值 40-130 亿的中游运营型公司（按市值排序）</div>
+    <table class="table" data-caption="中游运营型公司估值一览">
+      <thead>
+        <tr>
+          <th style="width:8%">代码</th>
+          <th style="width:11%">公司</th>
+          <th style="width:9%" class="num">市值(亿)</th>
+          <th style="width:8%" class="num">PE(TTM)</th>
+          <th style="width:9%" class="num">股息率</th>
+          <th style="width:55%">业务画像与看点</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>601827</td><td>三峰环境</td><td class="num">128</td><td class="num">10.6</td><td class="num">3.49%</td><td>重庆国资垃圾焚烧龙头，炉排炉技术自主（市占率行业第一梯队），毛利率 37.3% 净利率 23.1%</td></tr>
+        <tr><td>600461</td><td>洪城环境</td><td class="num">120</td><td class="num">10.5</td><td class="num">5.55%</td><td>南昌供排水+燃气双主业，板块内股息率最高之一，2025 年分红率 50.2%</td></tr>
+        <tr><td>301109</td><td>军信股份</td><td class="num">118</td><td class="num">15.5</td><td class="num">4.36%</td><td>长沙垃圾焚烧+污泥处置，区域垄断纯运营，2025 年分红率 71.3%、毛利率 55.3% 为板块最高</td></tr>
+        <tr><td>601330</td><td>绿色动力</td><td class="num">115</td><td class="num">15.9</td><td class="num">4.09%</td><td>国资（北京国资）纯垃圾焚烧运营，异军突起的"现金流标杆"：OCF/净利 3.05 倍、capex 已降至 2.6 亿</td></tr>
+        <tr><td>601200</td><td>上海环境</td><td class="num">89</td><td class="num">16.1</td><td class="num">2.04%</td><td>上海城投旗下焚烧+环卫，资产优质但分红率偏低（30%）压制估值</td></tr>
+        <tr><td>600874</td><td>创业环保</td><td class="num">85</td><td class="num">9.7</td><td class="num">3.84%</td><td>天津水务+垃圾焚烧，A/H 双重上市，OCF/净利 3.6 倍、破净（PB 0.80）</td></tr>
+        <tr><td>301175</td><td>中科环保</td><td class="num">81</td><td class="num">17.6</td><td class="num">3.08%</td><td>中科院系垃圾焚烧+热电联产转型样本（赵县项目从年亏 2,000 万到盈利 3,000 万<a class="cite" href="#source-2">[2]</a>）</td></tr>
+        <tr><td>003039</td><td>顺控发展</td><td class="num">74</td><td class="num">22.7</td><td class="num">1.93%</td><td>顺德区供水+垃圾焚烧，地方垄断小而美，PE 偏高因市场盘子小</td></tr>
+        <tr><td>000885</td><td>城发环境</td><td class="num">73</td><td class="num">6.2</td><td class="num">3.41%</td><td>河南焚烧+高速公路+水务，2025 年 FCF 首次转正 9.4 亿，板块最低 PE，分红率仅 20% 是最大期权</td></tr>
+        <tr><td>002034</td><td>旺能环境</td><td class="num">72</td><td class="num">8.8</td><td class="num">—</td><td>浙江垃圾焚烧（2025 年焚烧运行收入 25.1 亿、毛利率 47.3%<a class="cite" href="#source-13">[13]</a>），国补到期样本（舟山项目 0.4153 元/度<a class="cite" href="#source-2">[2]</a>）</td></tr>
+        <tr><td>000544</td><td>中原环保</td><td class="num">67</td><td class="num">7.1</td><td class="num">3.90%</td><td>郑州污水处理+供热，但应收账款周转 506 天（板块最差之一）、负债率 73%，典型"高股息陷阱"需甄别</td></tr>
+        <tr><td>300867</td><td>圣元环保</td><td class="num">41</td><td class="num">12.5</td><td class="num">0.61%</td><td>福建垃圾焚烧，OCF/净利 3.3 倍但分红率仅 10%，应收 311 天</td></tr>
+        <tr><td>300388</td><td>节能国祯</td><td class="num">41</td><td class="num">11.0</td><td class="num">1.60%</td><td>中节能系污水处理工程+运营，应收 358 天，工程基因重于运营基因</td></tr>
+        <tr><td>601199</td><td>江南水务</td><td class="num">48</td><td class="num">15.1</td><td class="num">2.35%</td><td>江阴供水，低负债（36%）区域水务，现金流稳定但成长有限</td></tr>
+      </tbody>
+    </table>
+    <div class="table-note">注：旺能环境 2025 年度分红方案截至数据拉取日尚未实施，近 12 月股息率口径缺失；其历史分红水平参照同规模公司约 3%-4%。</div>
+  </div>
+
+  <div class="doc-section alt">
+    <p class="paragraph noindent"><strong>板块全景小结：</strong>111 家公司中，真正符合"垃圾焚烧/水务运营、现金流充沛、股息可兑现"标准的约 25-30 家，集中在市值 40 亿以上区间；市值 30 亿以下的公司则大面积亏损（节能铁汉、蒙草生态、*ST 岭南等 PPP 时代遗产）。<strong>研究这个板块的正确姿势，是只研究前 30 家、忽略后 80 家。</strong></p>
+  </div>
+
+  <!-- ================= 第二章 商业模式 ================= -->
+  <h1 class="heading" data-level="1">二、这门生意是怎么做的：单吨模型与特许经营</h1>
+
+  <h2 class="heading" data-level="2">2.1 垃圾焚烧：一吨垃圾的完整账本</h2>
+  <div class="doc-section">
+    <p class="paragraph">垃圾焚烧发电是整个板块商业模式最清晰的样本。一吨生活垃圾从进厂到烧完，产生四块收入：政府按吨支付的处理费、上网售电收入、对外供热蒸汽、炉渣资源化出售。按行业基准测算，<strong>单吨综合收入约 268 元（含税），毛利约 111 元，净利约 66 元，净利率约 27%</strong><a class="cite" href="#source-2">[2]</a>。一家日处理 2,000 吨的焚烧厂满负荷运转，年营收接近 1.9 亿元——这就是"旱涝保收"四个字的量化版本。</p>
+    <div class="card-grid" data-cols="3">
+      <div class="card">
+        <h3>① 政府处理费</h3>
+        <p>各地标准 <b>50-150 元/吨</b>，行业平均约 70 元。垃圾清运量由城市人口决定，旱涝保收，本质是向政府收的"公共服务费"（to G）。</p>
+      </div>
+      <div class="card">
+        <h3>② 上网售电（收入大头）</h3>
+        <p>2012 年标杆电价机制：每吨垃圾折算 280 度上网电量以内按 <b>0.65 元/度</b>结算，超出部分按当地燃煤基准价（0.3-0.4 元）。实际吨发电量已达 366-467 度，单吨发电收益约 <b>200 元</b><a class="cite" href="#source-2">[2]</a>。</p>
+      </div>
+      <div class="card">
+        <h3>③ 供热蒸汽（第二曲线）</h3>
+        <p>2026 年最火的增量业务：一吨垃圾产两吨蒸汽，供热比发电边际效益<b>多 50 元/吨蒸汽</b>，合计增收约 100 元/吨。首创、中科、绿色动力、三峰、瀚蓝等均已入场<a class="cite" href="#source-11">[11]</a>。</p>
+      </div>
+    </div>
+    <div class="card-grid" data-cols="2">
+      <div class="card">
+        <h3>④ 炉渣资源化</h3>
+        <p>过去只值 10-40 元/吨的炉渣，2025 年重新招标后龙头卖到 <b>120-130 元/吨</b>（部分超 200 元）。按 25% 产渣率，炉渣每涨 100 元/吨，一吨垃圾多出约 21 元税后净利，<b>相当于上市公司平均利润弹性约 25%</b><a class="cite" href="#source-2">[2]</a>。</p>
+      </div>
+      <div class="card">
+        <h3>成本端为什么刚性</h3>
+        <p>原料（垃圾）<b>免费且收费</b>；主要成本是折旧摊销、人工、药剂、电耗——没有原材料采购风险，没有库存，没有价格战。一座厂建成后，成本曲线十年如一日。</p>
+      </div>
+    </div>
+  </div>
+
+  <h2 class="heading" data-level="2">2.2 BOT 特许经营：把"基建"做成"年金"的机制设计</h2>
+  <div class="doc-section">
+    <p class="paragraph">板块公司几乎全部采用 BOT（建设-运营-移交）/TOT/BOO 特许经营模式，这是理解其财务报表的钥匙：</p>
+    <ol class="timeline">
+      <li>
+        <strong>第 0-2 年 · 中标与建设期</strong>
+        <p>通过政府采购/竞争性配置中标区域特许经营权（通常 25-30 年），自筹资本金 20-30%，其余用项目贷款（当前票面利率低至 1.7-2.2%<a class="cite" href="#source-9">[9]</a>）。建设期只花钱不挣钱，报表难看、现金流为负。</p>
+      </li>
+      <li>
+        <strong>第 3-8 年 · 爬坡期</strong>
+        <p>投运并网，享"三免三减半"所得税优惠、增值税即征即退，叠加国补电价 0.65 元/度。收入快速上台阶，但仍在还本付息+继续拿新项目，FCF 依然为负——这是 2015-2021 年板块的真实状态。</p>
+      </li>
+      <li>
+        <strong>第 9 年后 · 收获期（当前所处阶段）</strong>
+        <p>项目贷款逐步还清、新项目越拿越少，折旧作为"非现金成本"持续留在账上。于是出现了投资者看到的现象：<strong>利润表平庸（折旧压着），现金流量表惊艳（折旧加回）</strong>。绿色动力、城发环境、瀚蓝环境的自由现金流都是在 2023-2025 年集中转正的。</p>
+      </li>
+      <li>
+        <strong>第 25-30 年 · 到期移交</strong>
+        <p>BOT 项目期满需无偿移交给政府（BOO 除外）。这是 DCF 模型不能套永续假设的根本原因，也是市场给出低估值的技术性根源——<strong>资产不永续，但可续签</strong>。</p>
+      </li>
+    </ol>
+  </div>
+
+  <h2 class="heading" data-level="2">2.3 水务：调价机制里的"准债券"</h2>
+  <div class="doc-section">
+    <p class="paragraph">水务（供水+污水处理）比垃圾焚烧更接近市政债券：收入 = 水量 × 政府定价水价，居民和工商业用户付费。价格实行政府监管，<strong>供水价格 3 年一个监管周期、污水处理服务费 3 年一个调整周期，企业可在成本上涨时提出调价申请</strong><a class="cite" href="#source-12">[12]</a>。2023 年以来全国多城市密集召开水价听证会并执行上调（如昆明安宁综合水价 3.92→4.06 元/m³<a class="cite" href="#source-12">[12]</a>），在低通胀环境下，水务是极少数拥有"制度化提价通道"的行业。2026 年水务行业分析同样指出行业"盈利承压、债务扩张与回款风险"并存<a class="cite" href="#source-14">[14]</a>——即：这门生意毛利稳定（28-44%），但被应收账款和杠杆稀释了股东回报。</p>
+  </div>
+
+  <h2 class="heading" data-level="2">2.4 为什么说这个商业模型"成功"？——四个结构性答案</h2>
+  <div class="doc-section">
+    <ul class="list">
+      <li><strong>区域垄断是真的垄断。</strong>特许经营具有排他性，一个区域焚烧厂/水厂通常只有一家，不存在价格竞争，只有与政府的费率谈判。这解释了 40-55% 的焚烧毛利率为何十年稳定。</li>
+      <li><strong>需求是刚性的。</strong>城市化率+人均垃圾产量决定清运量，2025 年全国城市生活垃圾焚烧处理率 85.54%<a class="cite" href="#source-5">[5]</a>，垃圾量和污水量不随经济周期波动——收入端近似"市政债券票息"。</li>
+      <li><strong>利润表被折旧人为压低，真实盈利能力被低估。</strong>折旧通常占营业成本 30-50%，这意味着账面净利率 19% 的公司，"现金净利率"其实是 35%+。市场按利润表 PE 定价，等于用了最保守的口径。</li>
+      <li><strong>税收与融资双补贴。</strong>所得税三免三减半、增值税即征即退，叠加 2026 年绿色债券票面利率仅 1.7-2.15%<a class="cite" href="#source-9">[9]</a>——这门生意的制度租金在利率下行周期持续加厚。</li>
+    </ul>
+  </div>
+
+  <div class="divider"><span class="line"></span><span class="diamond"></span><span class="line"></span></div>
+
+  <!-- ================= 第三章 财务验证 ================= -->
+  <h1 class="heading" data-level="1">三、财务验证：数据是怎么支持你的观察的</h1>
+
+  <h2 class="heading" data-level="2">3.1 核心 24 家公司关键指标全景（2025 年报口径）</h2>
+  <div class="table-wrap">
+    <div class="table-caption">表 3 · 核心 24 家公司财务与估值指标（按市值排序）</div>
+    <table class="table" data-caption="核心24家公司财务与估值指标">
+      <thead>
+        <tr>
+          <th style="width:9%">公司</th>
+          <th style="width:6.5%" class="num">PE</th>
+          <th style="width:5.5%" class="num">PB</th>
+          <th style="width:8%" class="num">股息率</th>
+          <th style="width:8.5%" class="num">2025营收(亿)</th>
+          <th style="width:8.5%" class="num">2025净利(亿)</th>
+          <th style="width:8%" class="num">毛利率</th>
+          <th style="width:8%" class="num">ROE</th>
+          <th style="width:9%" class="num">经营现金流/净利</th>
+          <th style="width:7.5%" class="num">应收周转(天)</th>
+          <th style="width:12%" class="num">资产负债率/分红率</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>伟明环保</td><td class="num">18.2</td><td class="num">1.80</td><td class="num">4.56%</td><td class="num">62.4</td><td class="num">22.1</td><td class="num">50.9%</td><td class="num">15.7%</td><td class="num">1.37</td><td class="num">190</td><td class="num combo">43.9% / 45.8%</td></tr>
+        <tr class="hl"><td>瀚蓝环境</td><td class="num">12.1</td><td class="num">1.71</td><td class="num">3.29%</td><td class="num">139.4</td><td class="num">19.7</td><td class="num">33.2%</td><td class="num">14.1%</td><td class="num">1.75</td><td class="num">163</td><td class="num combo">70.1% / 33.1%</td></tr>
+        <tr><td>兴蓉环境</td><td class="num">10.8</td><td class="num">1.06</td><td class="num">3.17%</td><td class="num">90.7</td><td class="num">20.1</td><td class="num">44.1%</td><td class="num">10.6%</td><td class="num">1.80</td><td class="num">136</td><td class="num combo">58.1% / 35.0%</td></tr>
+        <tr><td>首创环保</td><td class="num">12.8</td><td class="num">0.94</td><td class="num">4.41%</td><td class="num">188.9</td><td class="num">17.7</td><td class="num">36.7%</td><td class="num">5.7%</td><td class="num">1.67</td><td class="num">301</td><td class="num combo">63.8% / 33.1%</td></tr>
+        <tr><td>重庆水务</td><td class="num">22.7</td><td class="num">1.11</td><td class="num">2.48%</td><td class="num">75.2</td><td class="num">8.1</td><td class="num">28.7%</td><td class="num">4.6%</td><td class="num">2.17</td><td class="num">76</td><td class="num combo">51.0% / 59.4%</td></tr>
+        <tr><td>中山公用</td><td class="num">5.3</td><td class="num">0.72</td><td class="num">5.45%</td><td class="num">46.1</td><td class="num">18.8</td><td class="num">22.9%</td><td class="num">10.5%</td><td class="num">0.16*</td><td class="num">146</td><td class="num combo">47.3% / 30.1%</td></tr>
+        <tr><td>永兴股份</td><td class="num">15.0</td><td class="num">1.28</td><td class="num">3.99%</td><td class="num">42.9</td><td class="num">8.6</td><td class="num">41.0%</td><td class="num">8.2%</td><td class="num">2.08</td><td class="num">194</td><td class="num combo">55.7% / 65.6%</td></tr>
+        <tr><td>高能环境</td><td class="num">10.0</td><td class="num">1.36</td><td class="num">2.61%</td><td class="num">147.3</td><td class="num">8.4</td><td class="num">19.0%</td><td class="num">8.9%</td><td class="num">1.13</td><td class="num">57</td><td class="num combo">60.4% / 18.2%</td></tr>
+        <tr><td>三峰环境</td><td class="num">10.6</td><td class="num">1.01</td><td class="num">3.49%</td><td class="num">55.6</td><td class="num">12.3</td><td class="num">37.3%</td><td class="num">10.6%</td><td class="num">1.84</td><td class="num">158</td><td class="num combo">48.9% / 35.9%</td></tr>
+        <tr><td>洪城环境</td><td class="num">10.5</td><td class="num">1.15</td><td class="num">5.55%</td><td class="num">74.9</td><td class="num">11.9</td><td class="num">34.1%</td><td class="num">12.4%</td><td class="num">1.49</td><td class="num">135</td><td class="num combo">55.3% / 50.2%</td></tr>
+        <tr><td>军信股份</td><td class="num">15.5</td><td class="num">1.55</td><td class="num">4.36%</td><td class="num">27.5</td><td class="num">7.2</td><td class="num">55.3%</td><td class="num">9.4%</td><td class="num">1.71</td><td class="num">233</td><td class="num combo">34.5% / 71.3%</td></tr>
+        <tr><td>绿色动力</td><td class="num">15.9</td><td class="num">1.35</td><td class="num">4.09%</td><td class="num">35.3</td><td class="num">6.2</td><td class="num">46.7%</td><td class="num">7.5%</td><td class="num">3.05</td><td class="num">262</td><td class="num combo">60.4% / 50.0%</td></tr>
+        <tr><td>上海环境</td><td class="num">16.1</td><td class="num">0.74</td><td class="num">2.04%</td><td class="num">62.6</td><td class="num">6.0</td><td class="num">26.7%</td><td class="num">5.3%</td><td class="num">2.31</td><td class="num">208</td><td class="num combo">56.3% / 30.1%</td></tr>
+        <tr><td>创业环保</td><td class="num">9.7</td><td class="num">0.80</td><td class="num">3.84%</td><td class="num">47.6</td><td class="num">8.6</td><td class="num">38.3%</td><td class="num">8.6%</td><td class="num">3.60</td><td class="num">284</td><td class="num combo">56.1% / 38.0%</td></tr>
+        <tr><td>中科环保</td><td class="num">17.6</td><td class="num">2.11</td><td class="num">3.08%</td><td class="num">18.7</td><td class="num">3.8</td><td class="num">40.2%</td><td class="num">10.5%</td><td class="num">1.84</td><td class="num">135</td><td class="num combo">52.3% / 38.5%</td></tr>
+        <tr><td>城发环境</td><td class="num">6.2</td><td class="num">0.72</td><td class="num">3.41%</td><td class="num">65.6</td><td class="num">12.4</td><td class="num">39.5%</td><td class="num">13.8%</td><td class="num">1.57</td><td class="num">246</td><td class="num combo">67.5% / 20.0%</td></tr>
+        <tr><td>旺能环境</td><td class="num">8.8</td><td class="num">0.79</td><td class="num">—</td><td class="num">32.4</td><td class="num">7.2</td><td class="num">41.8%</td><td class="num">10.4%</td><td class="num">2.38</td><td class="num">135</td><td class="num combo">47.5% / —</td></tr>
+        <tr><td>圣元环保</td><td class="num">12.5</td><td class="num">0.97</td><td class="num">0.61%</td><td class="num">15.6</td><td class="num">2.5</td><td class="num">43.3%</td><td class="num">6.6%</td><td class="num">3.31</td><td class="num">311</td><td class="num combo">55.5% / 10.1%</td></tr>
+        <tr><td>节能环境</td><td class="num">17.0</td><td class="num">1.05</td><td class="num">2.43%</td><td class="num">59.9</td><td class="num">8.7</td><td class="num">36.5%</td><td class="num">6.3%</td><td class="num">2.46</td><td class="num">289</td><td class="num combo">51.8% / 21.3%</td></tr>
+        <tr><td>中原环保</td><td class="num">7.1</td><td class="num">0.70</td><td class="num">3.90%</td><td class="num">55.4</td><td class="num">10.8</td><td class="num">46.8%</td><td class="num">11.9%</td><td class="num">0.52</td><td class="num">506</td><td class="num combo">73.1% / 25.5%</td></tr>
+        <tr><td>顺控发展</td><td class="num">22.7</td><td class="num">2.47</td><td class="num">1.93%</td><td class="num">22.3</td><td class="num">3.0</td><td class="num">43.9%</td><td class="num">10.8%</td><td class="num">1.40</td><td class="num">152</td><td class="num combo">52.6% / 47.0%</td></tr>
+        <tr><td>浙富控股</td><td class="num">9.3</td><td class="num">1.42</td><td class="num">2.75%</td><td class="num">232.1</td><td class="num">11.2</td><td class="num">12.2%</td><td class="num">9.6%</td><td class="num">0.03</td><td class="num">17</td><td class="num combo">55.8% / 27.3%</td></tr>
+        <tr><td>节能国祯</td><td class="num">11.0</td><td class="num">0.82</td><td class="num">1.60%</td><td class="num">36.7</td><td class="num">3.6</td><td class="num">29.6%</td><td class="num">7.8%</td><td class="num">1.89</td><td class="num">358</td><td class="num combo">71.2% / 5.9%</td></tr>
+        <tr><td>江南水务</td><td class="num">15.1</td><td class="num">1.00</td><td class="num">2.35%</td><td class="num">14.6</td><td class="num">3.7</td><td class="num">38.7%</td><td class="num">8.2%</td><td class="num">0.86</td><td class="num">96</td><td class="num combo">36.1% / 22.5%</td></tr>
+      </tbody>
+    </table>
+    <div class="table-note">数据来源：东方财富行情接口（PE/PB/市值，2026-12-11 收盘）<a class="cite" href="#source-1">[1]</a>、东财 F10 主要财务指标与分红明细（2025 年报）<a class="cite" href="#source-10">[10]</a>。股息率=近 12 个月已实施现金分红/现价。*中山公用 0.16 倍系其净利润大部分来自广发证券投资收益（权益法核算，不产生并表经营现金流），属特殊利润结构，不能按现金流指标解读；浙富控股为设备制造企业，亦不宜与运营类公司同口径比较。</div>
+  </div>
+
+  <div class="stat-grid">
+    <div class="stat"><div class="num">12.5 倍</div><div class="label">核心 24 家 PE 中位数</div></div>
+    <div class="stat"><div class="num">1.06 倍</div><div class="label">PB 中位数（近半破净）</div></div>
+    <div class="stat"><div class="num">3.29%</div><div class="label">股息率中位数（14 家≥3%）</div></div>
+    <div class="stat"><div class="num">1.80 倍</div><div class="label">经营现金流 / 净利润 中位数</div></div>
+    <div class="stat"><div class="num">7.9%</div><div class="label">整体盈利收益率（净利/市值）</div></div>
+    <div class="stat"><div class="num">≈14%</div><div class="label">整体现金收益率（经营现金流/市值）</div></div>
+  </div>
+
+  <h2 class="heading" data-level="2">3.2 "现金流比利润好"的会计原理与三家公司实证</h2>
+  <div class="doc-section">
+    <p class="paragraph">经营现金流/净利润中位数 1.8 倍，意味着这些公司每赚取 1 元账面利润，实际收到约 1.8 元现金。差额来自<strong>折旧摊销</strong>——一座投资 8 亿元的焚烧厂，按 20-25 年折旧，每年约 4,000 万元计入成本压低利润，但现金早已在建设期付出，运营期无需再付。选三家不同路径的公司做时间序列验证：</p>
+    <div class="table-wrap">
+      <div class="table-caption">表 4 · 三家代表公司：经营现金流与资本开支的三年演变（亿元）</div>
+      <table class="table" data-caption="三家代表公司现金流演变">
+        <thead>
+          <tr>
+            <th style="width:16%">公司</th>
+            <th style="width:14%">指标</th>
+            <th style="width:17%" class="num">2023 年报</th>
+            <th style="width:17%" class="num">2024 年报</th>
+            <th style="width:17%" class="num">2025 年报</th>
+            <th style="width:19%">三年变化解读</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>绿色动力<br><span style="font-size:11px;color:#5b8a85">纯焚烧运营</span></td><td>经营现金流</td><td class="num">9.8</td><td class="num">14.4</td><td class="num">18.5</td><td rowspan="3">资本开支从 7.2 亿缩到 2.6 亿，自由现金流从 2.6 亿跃至 <b>15.9 亿</b>——市值仅 115 亿，FCF 收益率 <b>13.8%</b>，全板块最高一档</td></tr>
+          <tr><td>绿色动力</td><td>资本开支</td><td class="num">7.2</td><td class="num">3.7</td><td class="num">2.6</td></tr>
+          <tr class="hl"><td>绿色动力</td><td>简易自由现金流</td><td class="num">2.6</td><td class="num">10.7</td><td class="num">15.9</td></tr>
+          <tr><td>城发环境<br><span style="font-size:11px;color:#5b8a85">焚烧+高速+水务</span></td><td>经营现金流</td><td class="num">15.0</td><td class="num">10.8</td><td class="num">20.8</td><td rowspan="3">FCF 从 -12.2 亿到 <b>+9.4 亿</b>完成拐点确认<a class="cite" href="#source-7">[7]</a>；当前 6.2 倍 PE 处于板块最低，分红率 20% 是估值修复的最大期权</td></tr>
+          <tr><td>城发环境</td><td>资本开支</td><td class="num">27.2</td><td class="num">11.4</td><td class="num">11.4</td></tr>
+          <tr class="hl"><td>城发环境</td><td>简易自由现金流</td><td class="num">-12.2</td><td class="num">-0.6</td><td class="num">9.4</td></tr>
+          <tr><td>瀚蓝环境<br><span style="font-size:11px;color:#5b8a85">并购扩张型</span></td><td>经营现金流</td><td class="num">24.8</td><td class="num">32.7</td><td class="num">40.2</td><td rowspan="3">并购粤丰环保后现金流体量行业第一；2025 年分红付息 16.7 亿，FCF 24.8 亿对应 267 亿市值仍有 <b>9.3% 收益率</b></td></tr>
+          <tr><td>瀚蓝环境</td><td>资本开支</td><td class="num">20.5</td><td class="num">16.7</td><td class="num">15.4</td></tr>
+          <tr class="hl"><td>瀚蓝环境</td><td>简易自由现金流</td><td class="num">4.3</td><td class="num">16.0</td><td class="num">24.8</td></tr>
+        </tbody>
+      </table>
+      <div class="table-note">数据来源：各公司现金流量表（东财 F10 接口）<a class="cite" href="#source-10">[10]</a>。简易自由现金流=经营活动现金流净额-购建固定资产、无形资产和其他长期资产支付的现金。</div>
+    </div>
+    <p class="paragraph">行业整体口径更为直观：2026 年前三季度，垃圾焚烧板块自由现金流由上年同期的 0.1 亿增至 <strong>91.9 亿元</strong>，水务板块由 -29.7 亿转正至 <strong>+18.4 亿元</strong>；27 家典型公司平均分红比率升至 45.0%、股息率提升至 4.13%<a class="cite" href="#source-3">[3]</a>。<strong>这是一个"由建设期转入收获期"的行业整体性财务拐点，而非个别公司的运气。</strong></p>
+  </div>
+
+  <h2 class="heading" data-level="2">3.3 头部公司股息率一览（视觉对比）</h2>
+  <div class="doc-section">
+    <div class="chart-row">
+      <div class="bar" style="height:100%;"></div>
+      <div class="bar" style="height:98%;"></div>
+      <div class="bar" style="height:80%;"></div>
+      <div class="bar" style="height:79%;"></div>
+      <div class="bar" style="height:82%;"></div>
+      <div class="bar" style="height:72%;"></div>
+      <div class="bar" style="height:63%;"></div>
+      <div class="bar" style="height:62%;"></div>
+      <div class="bar" style="height:57%;"></div>
+      <div class="bar" style="height:70%;"></div>
+      <div class="bar" style="height:50%;"></div>
+      <div class="bar" style="height:48%;"></div>
+    </div>
+    <div class="chart-labels">
+      <span>洪城5.55</span><span>中山5.45</span><span>伟明4.56</span><span>首创4.41</span><span>军信4.36</span><span>绿动4.09</span><span>永兴3.99</span><span>中原3.90</span><span>创业3.84</span><span>三峰3.49</span><span>城发3.41</span><span>瀚蓝3.29</span>
+    </div>
+    <div class="stat-inline">
+      <div class="item"><div class="v">3.3%</div><div class="l">24 家股息率中位数</div></div>
+      <div class="item"><div class="v">1.5-1.65%</div><div class="l">十年期国债收益率（2026-12）</div></div>
+      <div class="item"><div class="v">≈2 倍+</div><div class="l">股息率对无风险利率的利差</div></div>
+    </div>
+    <p class="paragraph noindent" style="font-size:12px;color:#5b8a85;margin-top:10px;">注：纵轴为股息率（%），12 家股息率最高公司的对比；条形高度按比例映射（5.55%→100%）。数据：近 12 个月已实施分红/2026-12-11 收盘价<a class="cite" href="#source-1">[1]</a><a class="cite" href="#source-10">[10]</a>。</p>
+  </div>
+
+  <div class="divider"><span class="line"></span><span class="diamond"></span><span class="line"></span></div>
+
+  <!-- ================= 第四章 为什么低估 ================= -->
+  <h1 class="heading" data-level="1">四、为什么 PE 只有 10 倍：五个压制因素与一个对照</h1>
+  <div class="doc-section">
+    <p class="paragraph">低 PE 不是无缘无故的错杀，而是市场对五组真实风险的定价。逐一拆解后你会发现：其中一部分是"真伤"，一部分是"过度折价"，而分辨两者正是投资机会所在。</p>
+  </div>
+
+  <h2 class="heading" data-level="2">4.1 压制因素一：成长故事的终结</h2>
+  <div class="doc-section">
+    <p class="paragraph">焚烧产能十年翻了五倍以上、冲到每天 110 万吨<a class="cite" href="#source-2">[2]</a>，2025 年全国城市生活垃圾焚烧处理率达 85.54%<a class="cite" href="#source-5">[5]</a>——<strong>跑马圈地时代正式结束，行业新增产能持续收窄</strong>。2026 年前三季度垃圾焚烧板块营收增速仅 4.6%、水务仅 1.1%<a class="cite" href="#source-3">[3]</a>。对习惯用 PEG 思维给"成长"溢价的 A 股资金来说，增速降档的公用事业化行业没有故事可讲，估值切换随之发生：从"环保成长股"的 30 倍切换为"市政资产"的 10 倍。</p>
+  </div>
+
+  <h2 class="heading" data-level="2">4.2 压制因素二：国补退坡——最实质的一刀</h2>
+  <div class="doc-section">
+    <p class="paragraph">2020 年后新项目不再享受 0.65 元/度国补；存量项目按"全生命周期合理利用小时数满 82,500 小时或并网满 15 年孰短"成批退出国补<a class="cite" href="#source-2">[2]</a>。退坡的账很残酷：国补到期后电价从 0.65 元回落至当地燃煤标杆价（如浙江 0.4153 元），<strong>每吨垃圾发电收入减少约 66 元——几乎等于补贴期整个行业的单吨净利</strong><a class="cite" href="#source-2">[2]</a>。2026 年上半年旺能环境全部焚烧项目平均上网电价已降至 0.52 元/度、伟明环保 0.547 元/度（省外仅 0.501 元）<a class="cite" href="#source-2">[2]</a>，退坡正在真实发生。行业的对冲路径有三条——<strong>供热</strong>（吨垃圾增收约 100 元<a class="cite" href="#source-2">[2]</a>）、<strong>炉渣提价</strong>（利润弹性约 25%<a class="cite" href="#source-2">[2]</a>）、<strong>上调处理费</strong>（与政府重新核定）——但三条路都依赖运营能力和地方财力，<strong>对冲成功的是龙头，对冲失败的尾部厂将出现结构性亏损</strong>。央视 2025 年 12 月调研的 10 家焚烧厂中，5 家产能利用率约 80%、4 家垃圾量不足亏损运行<a class="cite" href="#source-2">[2]</a>——市场给板块整体打折，本质上是在给"不知道哪家对冲失败"的不确定性定价。</p>
+  </div>
+
+  <h2 class="heading" data-level="2">4.3 压制因素三：应收账款——政府信用敞口</h2>
+  <div class="doc-section">
+    <p class="paragraph">核心 24 家公司应收账款周转天数中位数 <strong>190 天</strong>，极端如中原环保 506 天、节能国祯 358 天、圣元环保 311 天<a class="cite" href="#source-1">[1]</a>——客户主要是地方政府（处理费、污水处理费）和电网（国补）。地方财政承压期，回款账期拉长直接侵蚀"类公用事业"的现金流成色；侨银股份 2026 年的回款危机就是行业尾部风险的公开样本<a class="cite" href="#source-15">[15]</a>。但硬币的另一面是<strong>化债政策组合正在注入活水</strong>：专项债与化债资金部分用于置换存量应付，兴蓉环境已成立"回款专班"推动应收款进入化债优先支付安排<a class="cite" href="#source-12">[12]</a>；国补回款 2025Q3 起显著加速，绿色动力、瀚蓝环境当期回收率均超 100%<a class="cite" href="#source-2">[2]</a>。应收账款的边际方向是在改善的——这是市场定价中滞后的一环。</p>
+  </div>
+
+  <h2 class="heading" data-level="2">4.4 压制因素四：ROE 是杠杆幻觉，ROIC 才是真相</h2>
+  <div class="doc-section">
+    <p class="paragraph">板块 ROE 中位数 9.6% 看起来尚可，但 55.7% 的资产负债率意味着相当一部分"股东回报"是债务杠杆的产物。还原后：<strong>典型公司的真实投入资本回报率（ROIC）只有 5-7%</strong>（瀚蓝环境 2025 年 ROIC 7.4%<a class="cite" href="#source-10">[10]</a>）。在十年前融资成本 6%+ 的环境里，这是"借债赚息差"的脆弱模式；但在 2026 年——项目贷款利率降至 1.7-2.2%<a class="cite" href="#source-9">[9]</a>、十年期国债 1.5-1.65%<a class="cite" href="#source-6">[6]</a>——<strong>5-7% 的 ROIC 相对资金成本 suddenly 变成了 3-5 个百分点的正向利差</strong>。利率下行没有直接抬升 ROIC，却系统性地改善了这门生意的"超额回报"。市场按旧利率环境的杠杆恐惧给估值，资产的实际回报环境却已换了一个世界。</p>
+  </div>
+
+  <h2 class="heading" data-level="2">4.5 压制因素五：无资金关注 + 板块污名</h2>
+  <div class="doc-section">
+    <p class="paragraph">环保板块基金配置占比仅 <strong>0.11%，为 2013 年以来最低</strong><a class="cite" href="#source-3">[3]</a>——没有边际买家，再便宜也涨不动。同时板块背负着 PPP 时代的历史包袱：一半成分股亏损、ST 遍地、2025 年前频繁暴雷的工程类公司让"环保"二字在机构圈里几乎等于"应收账款黑洞"的代名词。情绪层面，这种污名化的修复通常需要连续 2-3 年的现金流验证——2026 年正是第一年。</p>
+  </div>
+
+  <h2 class="heading" data-level="2">4.6 一个重要对照：港股光大环境</h2>
+  <div class="table-wrap">
+    <div class="table-caption">表 5 · 同一门生意的两地定价（2026 年数据）</div>
+    <table class="table" data-caption="A/H环保龙头估值对照">
+      <thead>
+        <tr>
+          <th style="width:22%">标的</th>
+          <th style="width:13%" class="num">PE</th>
+          <th style="width:13%" class="num">PB</th>
+          <th style="width:13%" class="num">股息率</th>
+          <th style="width:39%">说明</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>光大环境（00257.HK）<br><span style="font-size:11px;color:#5b8a85">全球最大垃圾焚烧商</span></td><td class="num">≈8.3</td><td class="num">≈0.6</td><td class="num">≈5.5%</td><td>2025 年净利 39 亿港元、市值 323 亿港元；美银预测 2026-2028 年自由现金流约 90 亿港元/年，FCF 收益率达 20%，目标价 6.8 港元（现为 5.26）<a class="cite" href="#source-9">[9]</a></td></tr>
+        <tr><td>A 股头部均值（24 家核心）</td><td class="num">≈13</td><td class="num">≈1.1</td><td class="num">≈3.1%</td><td>PE 中位 12.5、PB 中位 1.06<a class="cite" href="#source-1">[1]</a></td></tr>
+        <tr><td>光大环境 vs A 股核心</td><td class="num">-36%</td><td class="num">-45%</td><td class="num">+77%</td><td>H 股定价更狠、股息率更高——低估值是这门生意的"全球行情价"，A 股并不算错杀</td></tr>
+      </tbody>
+    </table>
+    <div class="table-note">光大环境 2026 年中期派息 16 港仙（派息率 40%）、末期息 12 港仙<a class="cite" href="#source-8">[8]</a>；按 5.26 港元计静态股息率约 5.3%。A 股核心公司现金流质量更优（部分 H 股公司应收更重），但估值差的方向性结论成立。</div>
+  </div>
+
+  <aside class="callout" data-variant="warning">
+    <p><strong>小结：低估值的成分拆解。</strong>五个压制因素中，"成长终结"与"国补退坡"是行业级真实约束（真伤）；"应收账款"正在被化债对冲（边际改善）；"杠杆恐惧"被利率下行系统性化解（预期差最大）；"无资金关注"是纯情绪/筹码问题（修复最快）。市场把所有折价一次性打满，却没有对改善因素给出任何重估——这就是机会与风险并存的原因。</p>
+  </aside>
+
+  
+
+  <div class="divider"><span class="line"></span><span class="diamond"></span><span class="line"></span></div>
+
+  <!-- ================= 第五章 DCF ================= -->
+  <h1 class="heading" data-level="1">五、DCF 测算：从现金流模型回答"值不值得买"</h1>
+
+  <h2 class="heading" data-level="2">5.1 方法论：先定折现率，再谈估值</h2>
+  <div class="doc-section">
+    <p class="paragraph">股权自由现金流（FCFE）口径的 DCF：FCFE = 经营现金流 - 维持性资本开支 - 税后利息 - 净还本。折现率取股权成本 Ke = 无风险利率 + β×股权风险溢价。参数取值：<strong>无风险利率 1.6%</strong>（2026 年 12 月十年期国债 1.5%-1.65%<a class="cite" href="#source-6">[6]</a>）、<strong>β 取 0.8</strong>（公用事业化特征）、<strong>A 股风险溢价 5.5%</strong>，得 <strong>Ke ≈ 6.0%</strong>；保守情形用 6.5-7%（对应应收账款恶化、国补加速退出的情景）。敏感性分析覆盖 5.5%-7% 全区间。</p>
+  </div>
+
+  <h2 class="heading" data-level="2">5.2 永续模型的陷阱：为什么"低 PE + 好现金流"直接套 DCF 会严重高估</h2>
+  <div class="doc-section">
+    <p class="paragraph">按教科书 Gordon 模型，绿色动力 FCFE 约 11.8 亿元，即便永续增长 g=0、折现率 7%，价值也高达 169 亿元（每股 11.8 元，较现价 +46%）；折现率 6% 时更达 197 亿（+71%）。<strong>如果照此得出"严重低估"的结论，你就掉进了 DCF 在特许经营行业的最大陷阱</strong>：BOT 资产有 25-30 年特许经营期，期满须移交政府，理论上终值应为零。给一组"25 年后现金流清零"的资产套永续公式，等于假设了一个不存在的资产。正确姿势是<strong>剩余年限年金模型</strong>：把现金流折到特许经营到期为止，不给永续终值。</p>
+    <aside class="callout" data-variant="warning">
+      <p><strong>这是理解整个板块估值分歧的钥匙。</strong>多空双方的分歧不在于"现金流好不好"（事实层面已经一致），而在于"到期之后怎么办"——空方按"到期清零"定价，多方按"大概率续签"定价。垃圾焚烧厂到期后城市仍然需要焚烧（新建选址极难、邻避效应强烈），现实中到期项目多续签或技改扩建；但续签条款（费率、回报率）存在不确定性。市场当前完全按"清零"定价，<strong>续签本身就是免费的看涨期权</strong>。</p>
+    </aside>
+  </div>
+
+  <h2 class="heading" data-level="2">5.3 案例一：绿色动力——市场定价的"反推解剖"</h2>
+  <div class="doc-section">
+    <p class="paragraph">绿色动力 2025 年报：经营现金流 18.5 亿、资本开支 2.6 亿、净利 6.2 亿；估算税后利息约 4.1 亿、净还本约 3 亿，<strong>FCFE 基数 ≈ 11.8 亿</strong>，对应 115 亿市值的 FCFE 收益率约 10%。用年金模型反推市场当前定价（8.06 元/股）隐含的假设：</p>
+    <div class="table-wrap">
+      <div class="table-caption">表 6 · 绿色动力：年金模型敏感性（每股价值，元；现价 8.06 元）</div>
+      <table class="table" data-caption="绿色动力年金模型敏感性">
+        <thead>
+          <tr>
+            <th style="width:24%">假设情景</th>
+            <th style="width:19%" class="num">剩余 12 年</th>
+            <th style="width:19%" class="num">剩余 15 年</th>
+            <th style="width:19%" class="num">剩余 18 年</th>
+            <th style="width:19%" class="num">剩余 20 年</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>FCFE 打 8 折，r=6%<br><span style="font-size:11px;color:#5b8a85">（应收+国补再损失 20%）</span></td><td class="num">5.5</td><td class="num">6.4</td><td class="num">7.1</td><td class="num">7.6</td></tr>
+          <tr class="hl"><td>FCFE 不打折，r=6%<br><span style="font-size:11px;color:#5b8a85">（当前现金流可持续）</span></td><td class="num">6.9</td><td class="num">8.0</td><td class="num">8.9</td><td class="num">9.5</td></tr>
+          <tr><td>FCFE 不打折，r=7%<br><span style="font-size:11px;color:#5b8a85">（更严苛的折现率）</span></td><td class="num">6.5</td><td class="num">7.5</td><td class="num">8.2</td><td class="num">8.6</td></tr>
+          <tr><td>永续模型对照，r=6%<br><span style="font-size:11px;color:#5b8a85">（错误方法，仅供参考）</span></td><td class="num" colspan="4">g=0 时 13.7 元；g=1% 时 16.7 元；g=2% 时 21.0 元</td></tr>
+        </tbody>
+      </table>
+      <div class="table-note">测算：FCFE 基数 11.8 亿元，股本 14.31 亿股；年金现值系数按年折现累加。数据基础：公司 2025 年报现金流量表<a class="cite" href="#source-10">[10]</a>。</div>
+    </div>
+    <p class="paragraph"><strong>读表结论：</strong>现价 8.06 元恰好落在"现金流打八折 + 剩余 18 年"与"现金流不打折 + 剩余 15 年"的交点上。也就是说，<strong>市场把绿色动力的焚烧资产当作"还能赚 15-18 年、且未来还要再打八折"的资产定价</strong>——而实际上公司 2025 年报披露的项目平均投运年限约 8-10 年，特许经营期尚有 20 年左右，且国补回款 2026 年当期回收率已超 100%<a class="cite" href="#source-2">[2]</a>。仅把"剩余年限"修正为合同事实（20 年），价值即上移至 9.5 元（+18%）；若计入续签概率与分红率从 50% 向 70%+ 提升（同行永兴股份已达 65.6%），合理价值区间在 10-11 元，较现价有 25-35% 空间。<strong>安全边际是真实存在的，但它不是"白捡的便宜"，而是对"续签+分红提升"两个概率的补偿。</strong></p>
+  </div>
+
+  <h2 class="heading" data-level="2">5.4 案例二与三：瀚蓝环境（混合模型）与城发环境（分红期权）</h2>
+  <div class="doc-section">
+    <p class="paragraph">瀚蓝环境持有大量水务与燃气资产（实质永续的城市基础设施）+焚烧资产（有期限），因此采用<strong>混合模型</strong>：50% 现金流按永续（水务燃气）、50% 按剩余 20 年年金（焚烧）。以 2026 年预期 FCFE 约 15 亿（粤丰环保全年并表增厚）为基数：</p>
+    <div class="table-wrap">
+      <div class="table-caption">表 7 · 瀚蓝环境与城发环境：混合模型敏感性（每股价值，元）</div>
+      <table class="table" data-caption="瀚蓝环境与城发环境混合模型">
+        <thead>
+          <tr>
+            <th style="width:26%">情景</th>
+            <th style="width:37%">瀚蓝环境（现价 32.8）</th>
+            <th style="width:37%">城发环境（现价 11.33）</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>保守：r=6.5%，永续部分 g=1.5%</td><td class="num">28.8 元（-12%）</td><td class="num">15.6 元（+38%）</td></tr>
+          <tr class="hl"><td>中性：r=6.0%，永续部分 g=2.0%</td><td class="num">34.0 元（+4%）</td><td class="num">17.0 元（+50%）</td></tr>
+          <tr><td>乐观：r=5.5%，永续部分 g=2.5%</td><td class="num">37.8-42.4 元（+15~29%）</td><td class="num">18.6-20.5 元（+64~81%）</td></tr>
+        </tbody>
+      </table>
+      <div class="table-note">瀚蓝：2026E FCFE 15 亿（50% 永续+50% 20 年年金），股本 8.15 亿股。城发：FCFE 6.4 亿（9.4 亿 FCF - 3 亿税后利息），股本 6.42 亿股。永续部分 g 为水务/高速等准永续资产的长期名义增速假设。数据基础见公司年报现金流量表<a class="cite" href="#source-10">[10]</a>。</div>
+    </div>
+    <p class="paragraph"><strong>瀚蓝环境的结论是"合理定价的优质资产"</strong>：现价处于中性情景估值附近（±15% 区间内），没有明显错杀，但向下有股息率 3.3% 与"承诺 2026 年每股分红增长不低于 10%<a class="cite" href="#source-16">[16]</a>"托底，向上弹性来自分红率从 33% 向 50% 提升——这是它和纯折价标的的区别：<strong>买它赚的是"优质资产+分红提升"的钱，不是估值修复的钱</strong>。</p>
+    <p class="paragraph"><strong>城发环境是 DCF 视角下空间最大的标的</strong>：6.2 倍 PE + 自由现金流刚转正（2025 年 9.4 亿，2024 年还是 -0.6 亿<a class="cite" href="#source-7">[7]</a>）+ 分红率仅 20%。中性情景每股价值 17 元（+50%）。它的估值修复不依赖行业贝塔，只依赖一个变量：<strong>管理层把分红率提到 FCF 的 40-50%</strong>。若兑现，股息率将从 3.4% 跳升至 5%+，对标洪城环境（10.5 倍 PE）有 70% 的 PE 修复空间。这是典型的"分红率期权"——买在期权免费、卖在期权行权。</p>
+  </div>
+
+  <h2 class="heading" data-level="2">5.5 DDM 交叉验证与板块整体判断</h2>
+  <div class="doc-section">
+    <p class="paragraph">用股息贴现模型（DDM）做交叉验证，避免单一模型的口径依赖。以瀚蓝环境为例：2026 年度分红按承诺增长 10% 后约 1.18 元/股，取 r=6%、长期 g=2.5%，得 34.6 元——与混合 DCF 的中性值（34.0 元）高度收敛，验证了估值区间的可靠性。板块整体层面：核心 24 家合计市值 3,074 亿、2025 年净利 242.5 亿、经营现金流约 430 亿（净利×1.8 倍），资本开支按 35% 经营现金流估算后，<strong>板块整体自由现金流约 280 亿，对应 FCF 收益率约 9.1%</strong>；而当前分红仅约 85 亿（分红率 33%），<strong>分红仅消耗了自由现金流的 30%</strong>——若分红率提升到 FCF 的 50%，板块股息率将从 2.8% 升至 4.5%；东吴证券测算，当资本开支降至维护性水平时板块分红潜力达净利润的 100% 以上<a class="cite" href="#source-4">[4]</a>。</p>
+    <div class="stat-grid">
+      <div class="stat"><div class="num">9.1%</div><div class="label">板块整体 FCF 收益率（估算）</div></div>
+      <div class="stat"><div class="num">30%</div><div class="label">当前分红仅占 FCF 的比例</div></div>
+      <div class="stat"><div class="num">4.13%</div><div class="label">27 家典型公司平均股息率（2026Q3 口径）<a class="cite" href="#source-3">[3]</a></div></div>
+      <div class="stat"><div class="num">1.6%</div><div class="label">十年期国债收益率基准</div></div>
+    </div>
+    <p class="paragraph"><strong>最终结论：从现金流模型角度，这个板块"值不值得买"的答案是——头部运营资产在当前价格下提供了罕见的不对称结构</strong>：往下，9% 的 FCF 收益率与 3-4% 的股息率构成双重安全垫（相对 1.6% 无风险利率的利差处于历史高位）；往上，三个催化剂中任何一个兑现（化债回款加速、分红率提升、国补退坡对冲验证）都能驱动 20-50% 的重估；唯一真正可能证伪的系统性风险是"地方财政信用长期恶化导致应收大面积坏账"——这是需要每季度跟踪应收周转天数来监控的核心变量，而 2025Q3 以来的方向是改善的<a class="cite" href="#source-2">[2]</a>。</p>
+  </div>
+
+  <div class="divider"><span class="line"></span><span class="diamond"></span><span class="line"></span></div>
+
+  <!-- ================= 第六章 投资结论 ================= -->
+  <h1 class="heading" data-level="1">六、投资结论：分层标的与操作建议</h1>
+
+  <h2 class="heading" data-level="2">6.1 三类可投资标的画像</h2>
+  <div class="card-grid" data-cols="3">
+    <div class="card">
+      <h3>类债收息型</h3>
+      <p><b>绿色动力、军信股份、三峰环境、洪城环境、兴蓉环境、永兴股份</b></p>
+      <p>特征：纯运营、区域垄断、股息率 3.5%-5.5%、分红率 35%-71%。适合替代部分债券/理财仓位，赚"股息+慢修复"的钱。</p>
+      <p><b>首选：</b>绿色动力（FCF 收益率 13.8%、国补回收率&gt;100%、分红率仍有提升空间）与军信股份（板块最高毛利率 55.3%+71% 分红率）。</p>
+    </div>
+    <div class="card">
+      <h3>低估值+分红期权型</h3>
+      <p><b>城发环境、旺能环境、首创环保、创业环保</b></p>
+      <p>特征：PE 6-13 倍、PB 破净、FCF 刚转正、分红率低（20%-33%）——估值修复只差"管理层提高分红"一个动作。</p>
+      <p><b>首选：</b>城发环境（PE 6.2、中性 DCF +50%）；旺能环境（8.8 倍 PE + 47.3% 焚烧毛利率，国补到期对冲样本）。</p>
+    </div>
+    <div class="card">
+      <h3>整合成长型</h3>
+      <p><b>瀚蓝环境、伟明环保、高能环境</b></p>
+      <p>特征：并购/第二曲线驱动，赚"利润增长+分红提升"的钱，估值修复弹性居中。</p>
+      <p><b>首选：</b>瀚蓝环境（并购粤丰后规模行业第一、承诺分红年增 10%+、DCF 处合理中枢）；伟明环保需等待 2026 年利润下滑企稳后再介入。</p>
+    </div>
+  </div>
+
+  <h2 class="heading" data-level="2">6.2 十大核心公司结论速查表</h2>
+  <div class="table-wrap">
+    <div class="table-caption">表 8 · 头部公司投资结论速查（数据截至 2026-12-11）</div>
+    <table class="table" data-caption="头部公司投资结论速查">
+      <thead>
+        <tr>
+          <th style="width:10%">公司</th>
+          <th style="width:7%" class="num">PE</th>
+          <th style="width:9%" class="num">股息率</th>
+          <th style="width:26%">DCF 位置判断</th>
+          <th style="width:48%">一句话结论</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>绿色动力</td><td class="num">15.9</td><td class="num">4.09%</td><td>现价=打8折×18年，合同期尚有约20年</td><td><span class="tag tag-green">首选买入</span> 板块最佳"现金流/市值"比，年金模型下低估约 20-35%</td></tr>
+        <tr><td>军信股份</td><td class="num">15.5</td><td class="num">4.36%</td><td>分红率 71% 已接近 FCF 承载上限</td><td><span class="tag tag-green">买入</span> 长沙区域垄断+污泥协同，类债券属性最强</td></tr>
+        <tr><td>城发环境</td><td class="num">6.2</td><td class="num">3.41%</td><td>混合模型中性 +50%，弹性最大</td><td><span class="tag tag-green">首选买入</span> 分红率 20%→40% 的期权是免费的，需跟踪分红承诺落地</td></tr>
+        <tr><td>瀚蓝环境</td><td class="num">12.1</td><td class="num">3.29%</td><td>中性情景 34 元≈现价，合理中枢</td><td><span class="tag tag-blue">持有/逢低买</span> 优质资产合理定价，赚分红提升的钱，向下空间有限</td></tr>
+        <tr><td>旺能环境</td><td class="num">8.8</td><td class="num">~3-4%</td><td>OCF/净利 2.4 倍，折价明显</td><td><span class="tag tag-green">买入</span> 国补退坡已落地的"压力测试样本"，毛利率仍 47%</td></tr>
+        <tr><td>三峰环境</td><td class="num">10.6</td><td class="num">3.49%</td><td>PE 中枢附近，股息率尚可</td><td><span class="tag tag-blue">持有</span> 设备+运营双轮，稳健但不便宜到激动</td></tr>
+        <tr><td>兴蓉环境</td><td class="num">10.8</td><td class="num">3.17%</td><td>区域水务垄断，合理定价</td><td><span class="tag tag-blue">持有</span> 成都财政信用好、回款专班+化债受益，弹性中等</td></tr>
+        <tr><td>洪城环境</td><td class="num">10.5</td><td class="num">5.55%</td><td>股息率板块第一梯队</td><td><span class="tag tag-green">买入</span> 水务+燃气双现金流，类债配置首选之一</td></tr>
+        <tr><td>永兴股份</td><td class="num">15.0</td><td class="num">3.99%</td><td>分红率 65.6% 已高，空间在量增</td><td><span class="tag tag-blue">持有</span> 广州焚烧纯运营，次新股治理友好</td></tr>
+        <tr><td>伟明环保</td><td class="num">18.2</td><td class="num">4.56%</td><td>ROE 15.7% 板块最高但利润下滑中</td><td><span class="tag tag-gold">观望</span> 商业模式最优（全产业链），等 2026 年镍/设备业务拖累见底</td></tr>
+      </tbody>
+    </table>
+    <div class="table-note">结论基于 2026-12-11 收盘价的静态测算，属于研究判断而非投资建议；建仓前请复核最新季报的应收周转天数与分红方案。</div>
+  </div>
+
+  <h2 class="heading" data-level="2">6.3 必须监控的风险清单</h2>
+  <div class="doc-section">
+    <ul class="list">
+      <li><strong>应收账款恶化（头号风险）：</strong>每季度跟踪应收周转天数。若板块头部公司普遍突破 300 天且化债资金无法下沉，"类债"定价基础动摇——中原环保（506 天）、节能国祯（358 天）已是反面教材，两者的高股息（3.9%/1.6%）本质是风险补偿而非馈赠。</li>
+      <li><strong>国补退坡的个体分化：</strong>退坡本身已被定价，真正的不确定性在"谁对冲成功"。跟踪各家吨发电量、供热收入占比、炉渣售价、处理费重谈结果；垃圾量不足的尾部厂（利用率&lt;80%）会先于报表暴露问题<a class="cite" href="#source-2">[2]</a>。</li>
+      <li><strong>水价调价的听证不确定性：</strong>水务公司的"3 年监管周期"提价通道受民意约束（听证会可能不通过或打折），重庆水务 22.7 倍 PE 的盈利困境说明"提价权"并非自动兑现。</li>
+      <li><strong>利率反弹：</strong>本轮重估的核心逻辑之一是 1.6% 无风险利率下 3-5% 股息率的利差。若十年期国债回到 3%+，利差逻辑削弱一半（但即便如此，9% 的 FCF 收益率依然构成绝对支撑）。</li>
+      <li><strong>并购消化风险：</strong>瀚蓝环境对粤丰环保的整合（111.58 亿港元对价、业绩承诺 30.4 亿）若不及预期，将直接冲击"整合成长型"逻辑<a class="cite" href="#source-16">[16]</a>。</li>
+    </ul>
+  </div>
+
+  <aside class="callout" data-variant="tip">
+    <p><strong>操作建议（供研究参考）：</strong>把这个板块当作"类公用事业红利资产"配置，而非成长股博弈——仓位替代的是债券/理财而非科技股。组合思路：①类债收息 60%（绿色动力/军信/洪城/三峰）+ ②分红期权 30%（城发/旺能/首创）+ ③整合成长 10%（瀚蓝/伟明）；买入节奏上，板块当前无机构资金关注、筹码出清充分（基金配置 0.11%<a class="cite" href="#source-3">[3]</a>），不急于一次性建仓，可在股息率 &gt;4% 或季报确认应收改善时分批介入。每季跟踪三件事：应收周转天数、分红方案、国补回款率。</p>
+  </aside>
+
+  <div class="divider"><span class="line"></span><span class="diamond"></span><span class="line"></span></div>
+
+  <!-- ================= 数据来源 ================= -->
+  <h1 class="heading" data-level="1">主要数据来源</h1>
+  <div class="source-list">
+    <ol class="list">
+      <li id="source-1"><span class="src-id">[1]</span> <a class="source-link" href="https://datacenter-web.eastmoney.com/" target="_blank">东方财富数据中心 · 估值分析报表（RPT_VALUEANALYSIS_DET）</a>，2026-12-11 收盘：环境治理板块（BK1235/行业代码 016123）111 家成分股市值、PE(TTM)、PB、市现率数据；板块总市值约 5,985 亿元。</li>
+      <li id="source-2"><span class="src-id">[2]</span> <a class="source-link" href="https://k.sina.com.cn/article_7879996580_1d5af34a402001yaj4.html" target="_blank">新浪财经</a>，《一度电降约两毛四、吨均净利近66元，垃圾厂丢国补咋过半仍在亏？》（2026-12-04）：垃圾焚烧单吨收入 268 元/毛利 111 元/净利 66 元模型、82500 小时国补退出规则、0.65→0.4153 元电价案例、供热/炉渣/调费三条对冲路径、2026 前三季度板块营收 379 亿(+5%)/净利 79 亿(-2%)、绿色动力与瀚蓝国补回收率超 100%、央视调研 10 厂分化情况。</li>
+      <li id="source-3"><span class="src-id">[3]</span> <a class="source-link" href="https://sj.cfi.cn/newspage.aspx?id=20261208001206&client=phone" target="_blank">中财网</a>，《环保股迎估值修复契机 现金流改善+再生主线双轮驱动》（2026-12-08）：2026 前三季度垃圾焚烧/水务板块营收 428 亿/530 亿，自由现金流 0.1→91.9 亿、-29.7→18.4 亿；27 家典型公司平均分红比率 45.0%、股息率 4.13%；环保板块基金配置占比 0.11%（2013 年以来最低）。</li>
+      <li id="source-4"><span class="src-id">[4]</span> <a class="source-link" href="https://finance.sina.com.cn/stock/relnews/hk/2025-12-31/doc-inhervyw3802076.shtml" target="_blank">东吴证券（袁理团队）</a>，《垃圾焚烧的红利价值：资本开支下降叠加国补加速经营性现金流改善双轮驱动》（2025-12-31）：资本开支降至维护性水平（总资产 1.0%/1.5%/2%）时，对应 2024 年分红潜力 125%/114%/102%；2025Q3 国补回收显著加速。</li>
+      <li id="source-5"><span class="src-id">[5]</span> <a class="source-link" href="http://baijiahao.baidu.com/s?id=1882164066185473230" target="_blank">财通证券 · 环保行业 2027 年度投资策略</a>（2026-11-18）：2025 年全国城市生活垃圾焚烧处理率 85.54%，行业新增产能收窄、资本开支持续下行；2026 上半年海外焚烧项目总规模超 1.6 万吨/日；热电联产 To B 供热为两大增利路径。</li>
+      <li id="source-6"><span class="src-id">[6]</span> <a class="source-link" href="https://www.cfen.com.cn/zzzl/202612/t20261211_920185.html" target="_blank">中国财经信息网 · 中债收益率曲线日评</a>（2026-12-09 至 12-11）：十年期国债收益率约 1.5%-1.65%，中债综合指数平均市值法到期收益率 1.65%。</li>
+      <li id="source-7"><span class="src-id">[7]</span> <a class="source-link" href="https://sj.cfi.cn/newspage.aspx?id=20261208000632&client=phone" target="_blank">中财网</a>，《城发环境自由现金流拐点已至 低估值运营资产重估在即》（2026-12-08）：2025 年经营现金流 20.82 亿(+93%)、资本开支 11.43 亿、简易自由现金流首次转正至 9.4 亿（2024 年 -0.6 亿）。</li>
+      <li id="source-8"><span class="src-id">[8]</span> <a class="source-link" href="http://www.xinhuanet.com/energy/20260828/0a44fa40b5404aa698f192468c5f6cc2/c.html" target="_blank">新华网</a>，《光大环境发布 2026 年中期业绩》（2026-08-28）：上半年收益 141.81 亿港元、归母盈利 24.31 亿港元(+10%)、中期股息 16 港仙、派息率 40%。</li>
+      <li id="source-9"><span class="src-id">[9]</span> <a class="source-link" href="https://dy.163.com/article/KON0JKMC05198UNI.html" target="_blank">美银证券研报（网易/智通财经转载）</a>（2026-03-23）及花旗研报（2026-11-17）：光大环境 2025 年净利 39 亿港元、末期息 12 港仙；预测 2026-2028 年自由现金流约 90 亿港元/年、FCF 收益率 20%，目标价 6.8 港元；绿色中期票据票面利率 1.70%/2.15%。</li>
+      <li id="source-10"><span class="src-id">[10]</span> <a class="source-link" href="https://emweb.securities.eastmoney.com/" target="_blank">东方财富 F10 · 主要财务指标与分红明细接口</a>：本文 24 家核心公司 2022-2025 年报及 2026 三季报的营收、净利、毛利率、ROE、经营现金流、应收周转天数、资产负债率、分红明细等数据；三家公司现金流量表（2023-2025）。</li>
+      <li id="source-11"><span class="src-id">[11]</span> <a class="source-link" href="https://www.hbzhan.com/news/detail/204144.html" target="_blank">环保在线</a>，《垃圾焚烧，供热比售电更赚钱？》（2026-12-11）：首创、中科、绿色动力、三峰、康恒、顺控、瀚蓝、锦江环境等均已布局供热赛道。</li>
+      <li id="source-12"><span class="src-id">[12]</span> <a class="source-link" href="http://news.10jqka.com.cn/20261209/c682692621.shtml" target="_blank">同花顺/证券之星</a>，兴蓉环境（2026-12-08）、绿城水务（2026-12-09）机构调研纪要：回款专班与化债优先支付安排；供水价格 3 年监管周期、污水处理服务费 3 年调整周期。</li>
+      <li id="source-13"><span class="src-id">[13]</span> <a class="source-link" href="https://news.qq.com/rain/a/20261205A08IYO00" target="_blank">腾讯新闻</a>，《"烧垃圾"也能成暴利行业？》（2026-12-05）：旺能环境 2025 年生活垃圾项目运行收入 25.09 亿元、毛利率 47.29%；光大环境 2025 年运营服务收入 198.33 亿港元、占总收益 72%。</li>
+      <li id="source-14"><span class="src-id">[14]</span> <a class="source-link" href="http://finance.sina.com.cn/wm/2026-06-04/doc-iniafvzn3586868.shtml" target="_blank">新浪财经</a>，《2026 年水务行业分析》（2026-06-04）：水价改革渐进式推进、行业盈利承压与债务扩张、回款风险并存。</li>
+      <li id="source-15"><span class="src-id">[15]</span> <a class="source-link" href="https://www.sohu.com/a/1105800617_122014422" target="_blank">搜狐</a>，《对侨银股份事件的反思——从回款纾困到转型提质》（2026-11-24）：市政环保企业应收账款逐年恶化、焚烧产能结构性过剩、专项债与化债政策的组合效应。</li>
+      <li id="source-16"><span class="src-id">[16]</span> <a class="source-link" href="https://baijiahao.baidu.com/s?id=1884193403234410405" target="_blank">百家号/中信证券</a>，《瀚蓝环境 29.98 亿收购粤丰环保剩余权益》（2026-12-10）：私有化对价约 111.58 亿港元、业绩承诺 30.4 亿、收益法评估 116.04 亿元；公司承诺 2026 年每股分红同比增长不低于 10%。</li>
+    </ol>
+  </div>
+
+  
+
+  <!-- ================= 尾页 ================= -->
+  <section class="title end_page">
+    <h1>报告说明</h1>
+    <p>本报告基于东方财富公开行情与估值接口、上市公司定期报告及公开新闻研报数据完成<br>
+    财务数据截至 2026 年三季报 / 2025 年报 · 行情数据截至 2026-12-11 收盘<br>
+    本报告仅供研究参考，不构成任何投资建议 · 市场有风险，投资需谨慎</p>
+  </section>
+
+</body>
+</html>

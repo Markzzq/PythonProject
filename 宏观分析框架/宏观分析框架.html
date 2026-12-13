@@ -1,0 +1,2598 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>宏观分析框架 · 事件驱动与利率黄金监测</title>
+<script src="echarts.min.js"></script>
+<script>
+  if (!window.echarts) {
+    document.write('<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"><\/script>');
+  }
+</script>
+<style>
+  :root{
+    --bg:#0a0e15;
+    --panel:#111927;
+    --panel2:#16202f;
+    --line:rgba(148,163,184,.14);
+    --line-strong:rgba(148,163,184,.24);
+    --txt:#e8eef7;
+    --sub:#8b9bb4;
+    --muted:#5f708a;
+    --gold:#e2b45a;
+    --gold-dim:rgba(226,180,90,.14);
+    --red:#f05252;
+    --green:#22c55e;
+    --blue:#5b9cf5;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:
+      radial-gradient(1100px 520px at 82% -10%, rgba(226,180,90,.07), transparent 60%),
+      radial-gradient(900px 480px at 8% -6%, rgba(91,156,245,.08), transparent 55%),
+      var(--bg);
+    color:var(--txt);
+    font-family:"PingFang SC","Microsoft YaHei","Segoe UI",system-ui,-apple-system,sans-serif;
+    font-size:14px;line-height:1.5;min-height:100vh;
+  }
+
+  /* ---------- 顶栏 ---------- */
+  .topbar{
+    position:sticky;top:0;z-index:50;
+    display:flex;align-items:center;gap:26px;
+    padding:0 26px;height:68px;
+    background:rgba(9,13,20,.82);
+    backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--line);
+  }
+  .brand{display:flex;align-items:center;gap:12px;min-width:250px}
+  .brand-mark{
+    width:36px;height:36px;border-radius:10px;
+    display:flex;align-items:center;justify-content:center;
+    font-weight:800;font-size:17px;letter-spacing:.5px;color:#141a24;
+    background:linear-gradient(135deg,#f0cf8a,#d9a63f);
+    box-shadow:0 4px 14px rgba(226,180,90,.28);
+  }
+  .brand h1{font-size:16px;font-weight:650;letter-spacing:.5px;line-height:1.25}
+  .brand p{font-size:11px;color:var(--muted);letter-spacing:1.2px}
+  .tabs{display:flex;gap:6px;background:var(--panel);border:1px solid var(--line);padding:4px;border-radius:11px}
+  .tab{
+    border:0;background:transparent;color:var(--sub);cursor:pointer;
+    padding:7px 18px;border-radius:8px;font-size:13.5px;font-family:inherit;transition:.18s;
+  }
+  .tab:hover{color:var(--txt)}
+  .tab.active{background:var(--panel2);color:var(--gold);box-shadow:inset 0 0 0 1px rgba(226,180,90,.22)}
+  .updated{margin-left:auto;color:var(--muted);font-size:12px}
+  .updated b{color:var(--sub);font-weight:500;font-variant-numeric:tabular-nums}
+
+  /* ---------- 布局 ---------- */
+  .view{display:none;padding:22px 26px 34px;max-width:1680px;margin:0 auto}
+  .view.active{display:block;animation:fade .25s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  .home-grid{
+    display:grid;
+    grid-template-columns:300px minmax(0,1fr) 380px;
+    gap:18px;align-items:start;
+  }
+  .panel{
+    background:linear-gradient(180deg,rgba(22,32,47,.62),rgba(17,25,39,.92));
+    border:1px solid var(--line);border-radius:var(--radius);padding:18px;
+  }
+  .panel-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:14px;gap:10px}
+  .panel-head h2{font-size:14.5px;font-weight:650;letter-spacing:.3px}
+  .panel-head .hint{font-size:11.5px;color:var(--muted)}
+  .chain-panel{margin-top:18px}
+
+  /* ---------- 事件库 ---------- */
+  .event-group + .event-group{margin-top:18px;padding-top:16px;border-top:1px dashed var(--line)}
+  .event-group-title{
+    font-size:11px;color:var(--muted);letter-spacing:1px;
+    display:flex;align-items:center;gap:7px;margin-bottom:10px;
+  }
+  .event-group-title::before{content:"";width:3px;height:11px;border-radius:2px;background:var(--gold);opacity:.75}
+  .event-list{display:flex;flex-direction:column;gap:8px}
+  .event-btn{
+    display:flex;align-items:center;gap:9px;width:100%;
+    padding:10px 11px;background:var(--panel2);
+    border:1px solid var(--line);border-radius:10px;
+    color:var(--sub);font-size:13px;font-family:inherit;text-align:left;
+    cursor:pointer;transition:.16s;
+  }
+  .event-btn i{width:7px;height:7px;border-radius:50%;background:var(--muted);flex:0 0 auto;transition:.16s}
+  .event-btn .ev-badge{
+    margin-left:auto;font-size:9.5px;color:var(--muted);
+    border:1px solid var(--line);border-radius:4px;padding:1px 5px;white-space:nowrap;
+  }
+  .event-btn:hover{border-color:var(--line-strong);color:var(--txt);transform:translateX(1px)}
+  .event-btn.active{color:var(--txt);border-color:rgba(226,180,90,.5);background:rgba(226,180,90,.1)}
+  .event-btn.active i{background:var(--gold);box-shadow:0 0 8px rgba(226,180,90,.85)}
+  .event-btn[data-tone="bull"].active{border-color:rgba(240,82,82,.45);background:rgba(240,82,82,.1)}
+  .event-btn[data-tone="bull"].active i{background:var(--red);box-shadow:0 0 8px rgba(240,82,82,.8)}
+  .event-btn[data-tone="bear"].active{border-color:rgba(34,197,94,.45);background:rgba(34,197,94,.1)}
+  .event-btn[data-tone="bear"].active i{background:var(--green);box-shadow:0 0 8px rgba(34,197,94,.8)}
+
+  /* ---------- 三段链路（事件→推导/指标→配置） ---------- */
+  .home-grid{grid-template-columns:1fr;gap:18px}
+  .chain-stages{
+    display:grid;
+    grid-template-columns:minmax(215px,.9fr) 22px minmax(0,2.15fr) 22px minmax(200px,.78fr);
+    gap:0;align-items:stretch;
+  }
+  .stage{
+    background:rgba(10,15,24,.4);border:1px solid var(--line);border-radius:12px;
+    padding:14px;min-width:0;display:flex;flex-direction:column;
+  }
+  .stage-arrow{display:flex;align-items:center;justify-content:center;color:var(--gold);font-size:20px;font-weight:700;opacity:.82}
+  .stage h4{font-size:12px;font-weight:650;letter-spacing:.5px;color:var(--sub);display:flex;align-items:center;gap:7px;margin:0 0 3px}
+  .stage h4 .num{width:18px;height:18px;border-radius:50%;background:var(--gold-dim);color:var(--gold);font-size:10px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .stage .stage-sub{font-size:10px;color:var(--muted);margin:0 0 12px}
+  .current-state{background:rgba(226,180,90,.07);border:1px solid rgba(226,180,90,.22);border-radius:9px;padding:10px 11px;margin-bottom:14px}
+  .current-state .cs-title{font-size:10px;color:var(--gold);letter-spacing:1px;margin-bottom:7px}
+  .current-state .cs-item{font-size:11.5px;color:#cfdaeb;line-height:1.7}
+  .current-state .cs-item b{color:var(--txt);font-weight:600}
+  .cs-up{color:var(--red)} .cs-down{color:var(--green)}
+
+  .reason-flow{display:flex;flex-direction:column;gap:9px}
+  .reason-step{font-size:11.5px;line-height:1.6;color:#c5d1e3;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+  .reason-step:first-child{border-color:rgba(226,180,90,.42);background:rgba(226,180,90,.09);color:var(--gold)}
+  .reason-step .rn{font-size:9px;color:var(--muted);margin-right:5px;font-weight:700}
+
+  .ind-title{font-size:10px;color:var(--gold);letter-spacing:1px;margin:14px 0 8px;padding-top:12px;border-top:1px solid var(--line)}
+  .exp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .exp-card{background:rgba(10,15,24,.5);border:1px solid var(--line);border-radius:10px;padding:11px 12px;min-width:0}
+  .exp-card .ec-head{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+  .exp-card .ec-name{font-size:12.5px;font-weight:650;color:var(--txt)}
+  .exp-card .ec-final{font-size:18px;font-weight:750;letter-spacing:.5px}
+  .exp-card .ec-final.up{color:var(--red)} .exp-card .ec-final.down{color:var(--green)} .exp-card .ec-final.flat{color:var(--muted)}
+  .exp-card .ec-row{font-size:10px;color:var(--muted);margin-top:5px;line-height:1.45}
+  .exp-card .ec-row b{color:var(--sub);font-weight:600}
+  .exp-card .ec-reason{font-size:10px;color:#93a3ba;margin-top:6px;line-height:1.45;border-top:1px dashed var(--line);padding-top:6px}
+
+  .judge-list{display:flex;flex-direction:column;gap:8px}
+  .judge-row{display:flex;align-items:center;gap:8px;background:rgba(10,15,24,.5);border:1px solid var(--line);border-radius:9px;padding:8px 10px}
+  .judge-row .j-name{font-size:12px;color:var(--txt);font-weight:600;min-width:42px}
+  .judge-row .j-pill{font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:6px;letter-spacing:.5px;white-space:nowrap}
+  .j-pill.buy{background:rgba(240,82,82,.14);color:#ff7a7a;border:1px solid rgba(240,82,82,.4)}
+  .j-pill.hold{background:rgba(226,180,90,.12);color:var(--gold);border:1px solid rgba(226,180,90,.38)}
+  .j-pill.wait{background:rgba(148,163,184,.1);color:#9fb0c8;border:1px solid var(--line)}
+  .j-pill.reduce{background:rgba(245,158,11,.12);color:#fbbf5c;border:1px solid rgba(245,158,11,.38)}
+  .j-pill.sell{background:rgba(34,197,94,.13);color:#4ade80;border:1px solid rgba(34,197,94,.4)}
+  .judge-row .j-reason{font-size:10px;color:var(--muted);line-height:1.4;margin-left:auto;text-align:right;max-width:150px}
+
+  /* ---------- 周期页 ---------- */
+  .cycle-clock-wrap{display:grid;grid-template-columns:minmax(300px,400px) minmax(0,1fr);gap:20px;align-items:start}
+  .clock-svg{background:rgba(10,15,24,.4);border:1px solid var(--line);border-radius:12px;padding:8px}
+  .clock-svg svg{width:100%;height:auto;display:block}
+  .clock-side{display:flex;flex-direction:column;gap:12px;min-width:0}
+  .clock-quad{background:var(--gold-dim);border:1px solid rgba(226,180,90,.3);border-radius:10px;padding:12px 14px}
+  .clock-quad .cq-label{font-size:10px;color:var(--gold);letter-spacing:1px}
+  .clock-quad .cq-name{font-size:20px;font-weight:750;color:var(--txt);margin-top:4px}
+  .clock-quad .cq-desc{font-size:11.5px;color:var(--sub);margin-top:6px;line-height:1.6}
+  .clock-why{font-size:11px;color:var(--muted);line-height:1.7;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:10px 12px}
+  .clock-why b{color:var(--sub);font-weight:600}
+  .clock-assets{width:100%;border-collapse:collapse;font-size:11.5px}
+  .clock-assets th{color:var(--muted);font-weight:500;text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+  .clock-assets td{padding:6px 8px;border-bottom:1px solid var(--line);color:#c5d1e3}
+  .clock-assets tr.cur td{background:rgba(226,180,90,.06)}
+  .alloc-pill{font-size:10px;font-weight:700;padding:2px 7px;border-radius:5px;letter-spacing:.5px;white-space:nowrap}
+  .alloc-over{background:rgba(240,82,82,.14);color:#ff7a7a;border:1px solid rgba(240,82,82,.4)}
+  .alloc-norm{background:rgba(226,180,90,.12);color:var(--gold);border:1px solid rgba(226,180,90,.38)}
+  .alloc-under{background:rgba(148,163,184,.1);color:#9fb0c8;border:1px solid var(--line)}
+
+  .gartner-wrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(240px,.8fr);gap:20px;align-items:start}
+  .gartner-svg{background:rgba(10,15,24,.4);border:1px solid var(--line);border-radius:12px;padding:10px}
+  .gartner-svg svg{width:100%;height:auto;display:block}
+  .gartner-side{display:flex;flex-direction:column;gap:8px;min-width:0}
+  .gar-stage{display:flex;align-items:center;gap:8px;background:rgba(10,15,24,.5);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:11px;color:#9fb0c8}
+  .gar-stage.cur{border-color:rgba(226,180,90,.5);background:rgba(226,180,90,.08);color:var(--txt)}
+  .gar-stage .gs-dot{width:7px;height:7px;border-radius:50%;background:var(--muted);flex:0 0 auto}
+  .gar-stage.cur .gs-dot{background:var(--gold);box-shadow:0 0 8px rgba(226,180,90,.8)}
+  .gar-stage .gs-desc{margin-left:auto;font-size:10px;color:var(--muted);text-align:right}
+  .gar-basis{font-size:10.5px;color:var(--muted);line-height:1.6;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:9px 11px}
+  .gar-stage{cursor:pointer}
+  .gar-tech{cursor:pointer}
+  .gar-tech circle{transition:fill .15s,r .15s}
+  .gar-tech:hover circle.gt-dot{fill:#ffffff;r:6}
+  .gar-detail{border:1px solid var(--line);border-radius:9px;padding:10px 12px;background:rgba(10,15,24,.5);font-size:11px;line-height:1.65;color:var(--sub);min-height:76px}
+  .gar-detail .gd-name{font-size:12.5px;font-weight:700;color:var(--gold);margin-bottom:4px}
+  .gar-detail .gd-tag{display:inline-block;font-size:9.5px;padding:1px 6px;border-radius:4px;border:1px solid rgba(226,180,90,.4);color:var(--gold);margin-left:6px;font-weight:600;vertical-align:middle}
+  .gar-detail b{color:var(--txt);font-weight:600}
+
+  .cycle-timeline{background:rgba(10,15,24,.4);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:14px}
+  .cycle-timeline svg{width:100%;height:auto;display:block}
+  .tl-lane{cursor:pointer}
+  .timeline-note{font-size:10px;color:var(--muted);margin-top:6px;line-height:1.5}
+  .cycle-card{cursor:pointer;transition:border-color .15s,background .15s}
+  .cycle-card.hot{border-color:rgba(226,180,90,.5);background:rgba(226,180,90,.05)}
+  .cc-dates{font-size:10px;color:var(--muted);margin-top:6px;letter-spacing:.2px}
+  .cc-dates b{color:#dbe5f3;font-weight:600}
+  .cc-more{display:none;font-size:10.5px;color:var(--sub);line-height:1.6;margin-top:7px;padding-top:7px;border-top:1px dashed var(--line)}
+  .cycle-card.open .cc-more{display:block}
+
+  .cycle-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+  .cycle-card{background:rgba(10,15,24,.5);border:1px solid var(--line);border-radius:10px;padding:13px 14px;min-width:0}
+  .cycle-card .cc-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+  .cycle-card .cc-name{font-size:13px;font-weight:650;color:var(--txt)}
+  .cycle-card .cc-len{font-size:10px;color:var(--gold);background:var(--gold-dim);padding:2px 7px;border-radius:5px;white-space:nowrap}
+  .cycle-card .cc-read{font-size:11.5px;color:#dbe5f3;margin-top:9px;line-height:1.55;font-weight:600}
+  .cycle-card .cc-basis{font-size:10px;color:var(--muted);margin-top:5px;line-height:1.5}
+  .cycle-card .cc-impl{font-size:10.5px;color:var(--sub);margin-top:7px;padding-top:7px;border-top:1px dashed var(--line);line-height:1.5}
+
+  @media (max-width:980px){
+    .cycle-clock-wrap,.gartner-wrap{grid-template-columns:1fr}
+  }
+
+  /* ---------- 结果区 ---------- */
+  .result-panel{min-height:420px}
+  .flow{
+    display:flex;flex-wrap:wrap;align-items:center;gap:8px;
+    padding:12px;border:1px dashed var(--line);border-radius:10px;
+    background:rgba(10,15,24,.4);min-height:52px;
+  }
+  .flow .step{
+    font-size:12px;padding:5px 10px;border-radius:7px;
+    background:var(--panel2);border:1px solid var(--line);color:#cfdaeb;white-space:nowrap;
+  }
+  .flow .step.evt{color:var(--gold);border-color:rgba(226,180,90,.42);background:var(--gold-dim)}
+  .flow .arrow{color:var(--muted);font-size:12px}
+  .flow .flow-empty{font-size:12px;color:var(--muted)}
+
+  .impact-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:14px 0 6px}
+  .impact-card{
+    background:rgba(10,15,24,.5);border:1px solid var(--line);
+    border-radius:10px;padding:10px;min-width:0;
+  }
+  .impact-card .ic-name{font-size:11px;color:var(--sub)}
+  .impact-card .ic-dir{font-size:16px;font-weight:700;margin-top:3px;letter-spacing:.5px}
+  .impact-card .ic-reason{font-size:10px;color:var(--muted);margin-top:3px;line-height:1.4}
+  .ic-dir.bull{color:var(--red)}
+  .ic-dir.bear{color:var(--green)}
+  .ic-dir.flat{color:var(--muted)}
+  .impact-card.dim{opacity:.55}
+
+  /* ---------- 指标卡 ---------- */
+  .metric-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+  .metric{
+    background:rgba(10,15,24,.5);border:1px solid var(--line);border-radius:11px;
+    padding:12px 13px;min-width:0;
+  }
+  .metric .m-label{font-size:11px;color:var(--sub);display:flex;justify-content:space-between;gap:6px}
+  .metric .m-value{font-size:21px;font-weight:650;letter-spacing:.3px;margin-top:5px;line-height:1.15;font-variant-numeric:tabular-nums}
+  .metric .m-foot{font-size:10.5px;color:var(--muted);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .m-value.up{color:var(--red)}
+  .m-value.down{color:var(--green)}
+  .m-value.gold{color:var(--gold)}
+  .tag{font-size:9.5px;padding:1px 5px;border-radius:4px;border:1px solid var(--line);color:var(--muted)}
+  .metric-grid.compact{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .metric-grid.compact .metric{padding:10px 11px}
+  .metric-grid.compact .m-value{font-size:18px;margin-top:3px}
+  .metric-grid.compact .m-foot{font-size:10px;margin-top:3px}
+  .section-label{
+    font-size:11px;color:var(--muted);letter-spacing:1px;margin:0 0 8px 2px;
+    display:flex;align-items:center;gap:7px;
+  }
+  .section-label::before{content:"";width:3px;height:11px;border-radius:2px;background:var(--gold);opacity:.75}
+
+  /* ---------- 债券判断 ---------- */
+  .bond-signal{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start}
+  .signal-group{min-width:150px}
+  .signal-title{font-size:10.5px;color:var(--muted);letter-spacing:1px;margin-bottom:8px}
+  .signal-opts{display:flex;flex-wrap:wrap;gap:6px}
+  .signal-opt{
+    font-size:12px;color:var(--muted);background:var(--panel2);
+    border:1px solid var(--line);border-radius:8px;padding:6px 12px;
+    white-space:nowrap;transition:.16s;
+  }
+  .signal-opt.active{
+    color:var(--gold);border-color:rgba(226,180,90,.5);background:var(--gold-dim);
+    box-shadow:inset 0 0 0 1px rgba(226,180,90,.14);
+  }
+  .signal-summary{
+    margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);
+    font-size:12.5px;color:#cfdaeb;display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  }
+  .signal-summary .arrow{color:var(--muted)}
+  .signal-summary .result{color:var(--gold);font-weight:650}
+  .signal-summary .dim{color:var(--muted)}
+
+  /* ---------- 影响链路 ---------- */
+  .chain-wrap{margin-top:2px}
+  .chain{width:100%;height:auto;display:block;max-height:300px}
+  .chain-node rect{fill:#131d2c;stroke:rgba(148,163,184,.24);stroke-width:1;transition:.22s}
+  .chain-node .node-title{fill:#dbe5f3;font-size:12.5px;font-weight:600}
+  .chain-node .node-sub{fill:#7f90a8;font-size:10.5px}
+  .chain-node.hot rect{fill:rgba(226,180,90,.13);stroke:rgba(226,180,90,.75);filter:drop-shadow(0 0 7px rgba(226,180,90,.25))}
+  .chain-node.hot .node-title{fill:#f1d9a3}
+  .chain-node.hot .node-sub{fill:#b9a573}
+  .chain-link{stroke:rgba(148,163,184,.34);stroke-width:1.4;fill:none}
+  .chain-link.dash{stroke-dasharray:5 4;stroke:rgba(226,180,90,.42)}
+  .chain-legend{display:flex;gap:16px;margin-top:10px;font-size:10.5px;color:var(--muted)}
+  .chain-legend span{display:flex;align-items:center;gap:6px}
+  .chain-legend i{display:inline-block;width:18px;height:0;border-top:1.4px solid rgba(148,163,184,.5)}
+  .chain-legend i.dash{border-top-style:dashed;border-color:rgba(226,180,90,.55)}
+
+  /* ---------- 图表页 ---------- */
+  .view-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:16px}
+  .view-head h2{font-size:19px;font-weight:650;letter-spacing:.4px}
+  .view-head p{font-size:12px;color:var(--sub);margin-top:5px}
+  .view-head .note{font-size:11px;color:var(--muted);text-align:right;line-height:1.6}
+  .foot{margin-top:18px;font-size:10.5px;color:var(--muted);text-align:right}
+
+  .chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .chart-grid .panel{margin-top:0}
+  .chart-panel{padding:14px 16px 6px}
+  .chart-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 4px 8px}
+  .chart-head h3{font-size:13.5px;font-weight:600;color:#dbe5f3;letter-spacing:.2px}
+  .chart-grid .span-2{grid-column:1/-1}
+  .chart{width:100%;height:440px}
+  .chart.impact{height:250px}
+  .chart.combo{height:500px}
+  .chart-nav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+  .nav-btn{
+    border:1px solid var(--line);background:var(--panel2);color:var(--sub);
+    font-size:12px;font-family:inherit;padding:6px 12px;border-radius:8px;cursor:pointer;transition:.16s;
+  }
+  .nav-btn:hover{color:var(--txt);border-color:var(--line-strong)}
+  .nav-btn.active{color:var(--gold);border-color:rgba(226,180,90,.5);background:var(--gold-dim)}
+  .chart-panel{scroll-margin-top:86px}
+  .chart-panel.flash{box-shadow:0 0 0 2px rgba(226,180,90,.55)}
+
+  /* ---------- 行业方向判断 ---------- */
+  .industry-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(142px,1fr));gap:10px}
+  .industry-card{
+    background:rgba(10,15,24,.5);border:1px solid var(--line);
+    border-radius:10px;padding:10px 12px;min-width:0;
+  }
+  .industry-card .ind-name{font-size:12.5px;color:#dbe5f3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .industry-card .ind-code{font-size:10px;color:var(--muted);margin-top:2px}
+  .industry-card .ind-action{font-size:16px;font-weight:700;margin-top:6px}
+  .industry-card .ind-chg{font-size:10.5px;color:var(--muted);margin-top:2px}
+  .ind-action.buy{color:var(--red)}
+  .ind-action.hold{color:var(--gold)}
+  .ind-action.sell{color:var(--green)}
+  .market-tags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+  .market-tag{font-size:11.5px;color:var(--sub);border:1px solid var(--line);border-radius:6px;padding:4px 9px;background:var(--panel2)}
+  .seg{display:flex;gap:3px;background:rgba(10,15,24,.65);border:1px solid var(--line);padding:3px;border-radius:9px;flex:0 0 auto}
+  .seg-btn{
+    border:0;background:transparent;color:var(--muted);cursor:pointer;
+    padding:5px 11px;border-radius:6px;font-size:11.5px;font-family:inherit;transition:.16s;
+  }
+  .seg-btn:hover{color:var(--txt)}
+  .seg-btn.active{background:var(--panel2);color:var(--gold);box-shadow:inset 0 0 0 1px rgba(226,180,90,.24)}
+
+  @media (max-width:1400px){
+    .home-grid{grid-template-columns:280px minmax(0,1fr)}
+    .snapshot-panel{grid-column:1/-1}
+    .metric-grid.compact{grid-template-columns:repeat(4,minmax(0,1fr))}
+  }
+  @media (max-width:1100px){
+    .chart-grid{grid-template-columns:1fr}
+    .chart-grid .span-2{grid-column:auto}
+    .metric-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .chain-stages{grid-template-columns:1fr}
+    .stage-arrow{display:none}
+  }
+  @media (max-width:900px){
+    .home-grid{grid-template-columns:1fr}
+    .impact-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .metric-grid,.metric-grid.compact{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .exp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  @media (max-width:760px){
+    .topbar{flex-wrap:wrap;height:auto;padding:12px 16px;gap:12px}
+    .brand{min-width:0}
+    .updated{margin-left:0;width:100%}
+    .view{padding:16px}
+    .chart{height:340px}
+    .chart.combo{height:360px}
+    .chart-head{flex-wrap:wrap}
+    .view-head{flex-wrap:wrap}
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ 数据区：由 Python 生成 macro_data.js，页面直接加载（加时间戳避免浏览器缓存旧数据） ============ -->
+<script>document.write('<script src="macro_data.js?v=' + Date.now() + '"><\/script>');</script>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">M</div>
+    <div>
+      <h1>宏观分析框架</h1>
+      <p>EVENT · TRANSMISSION · ASSETS</p>
+    </div>
+  </div>
+  <nav class="tabs">
+    <button class="tab active" data-view="home">首页</button>
+    <button class="tab" data-view="cycle">周期</button>
+    <button class="tab" data-view="bond">债券价格走势</button>
+    <button class="tab" data-view="ashare">A股资金流向</button>
+    <button class="tab" data-view="gold">黄金价格走势</button>
+  </nav>
+  <div class="updated">数据更新于 <b id="updatedAt">--</b></div>
+</header>
+
+<!-- ================= 首页 ================= -->
+<main class="view active" id="view-home">
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>事件 → 推导指标 → 配置判断</h2>
+      <span class="hint" id="chainHint">基线指标由真实数据 20 日变化推导，事件在此基础上产生预期变化</span>
+    </div>
+
+    <div class="chain-stages">
+
+      <!-- ① 事件 -->
+      <div class="stage">
+        <h4><span class="num">1</span>事件</h4>
+        <p class="stage-sub">发生了什么 / 利好利空消息</p>
+        <div class="current-state" id="currentState">正在识别当前宏观状态…</div>
+
+        <div class="event-group">
+          <div class="event-group-title">货币政策 · 流动性</div>
+          <div class="event-list">
+            <button class="event-btn" data-event="hike" data-tone="bear"><i></i>美联储加息预期<span class="ev-badge">利空</span></button>
+            <button class="event-btn" data-event="cut" data-tone="bull"><i></i>美联储降息预期<span class="ev-badge">利多</span></button>
+            <button class="event-btn" data-event="ease" data-tone="bull"><i></i>央行释放流动性<span class="ev-badge">利多</span></button>
+            <button class="event-btn" data-event="tighten" data-tone="bear"><i></i>央行收紧流动性<span class="ev-badge">利空</span></button>
+          </div>
+        </div>
+
+        <div class="event-group">
+          <div class="event-group-title">增长 · 通胀</div>
+          <div class="event-list">
+            <button class="event-btn" data-event="inflation_up" data-tone="bear"><i></i>通胀超预期<span class="ev-badge">利空债</span></button>
+            <button class="event-btn" data-event="recession" data-tone="bear"><i></i>衰退预期升温<span class="ev-badge">避险</span></button>
+            <button class="event-btn" data-event="growth_up" data-tone="bull"><i></i>增长超预期<span class="ev-badge">利多股</span></button>
+          </div>
+        </div>
+
+        <div class="event-group">
+          <div class="event-group-title">科技 · 风险偏好</div>
+          <div class="event-list">
+            <button class="event-btn" data-event="tech_strong" data-tone="bull"><i></i>美股半导体指数大涨<span class="ev-badge">利多科技</span></button>
+            <button class="event-btn" data-event="tech_weak" data-tone="bear"><i></i>科技股大幅回调<span class="ev-badge">利空科技</span></button>
+          </div>
+        </div>
+
+        <div class="event-group">
+          <div class="event-group-title">地缘 · 商品 · 汇率</div>
+          <div class="event-list">
+            <button class="event-btn" data-event="geo_conflict" data-tone="bull"><i></i>地缘冲突 / 供给冲击<span class="ev-badge">利多油金</span></button>
+            <button class="event-btn" data-event="supply_glut" data-tone="bear"><i></i>原油供给过剩<span class="ev-badge">利空油</span></button>
+            <button class="event-btn" data-event="dollar_weak" data-tone="bull"><i></i>美元走弱<span class="ev-badge">利多商品</span></button>
+            <button class="event-btn" data-event="dollar_strong" data-tone="bear"><i></i>美元走强<span class="ev-badge">利空商品</span></button>
+            <button class="event-btn" data-event="dollar_high" data-tone="bear"><i></i>美元指数高位 + 加息预期<span class="ev-badge">利空商品股</span></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage-arrow">→</div>
+
+      <!-- ② 推导 · 指标 -->
+      <div class="stage">
+        <h4><span class="num">2</span>推导 · 指标</h4>
+        <p class="stage-sub">事件如何传导为具体指标的方向变化</p>
+        <div class="reason-flow" id="reasonFlow"></div>
+        <div class="ind-title">指标预期 · 黄金价格 / 原油价格 / 股票价格 / 债券价格 / 流动性 / 科技预期</div>
+        <div class="exp-grid" id="expGrid"></div>
+      </div>
+
+      <div class="stage-arrow">→</div>
+
+      <!-- ③ 配置判断 -->
+      <div class="stage">
+        <h4><span class="num">3</span>配置判断</h4>
+        <p class="stage-sub">买入 / 持有 / 卖出</p>
+        <div class="judge-list" id="judgeList"></div>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="panel snapshot-panel">
+    <div class="panel-head">
+      <h2>核心数据</h2>
+      <span class="hint" id="snapshotDate">--</span>
+    </div>
+    <div class="metric-grid" id="metricGrid"></div>
+  </section>
+
+  <div class="foot">数据自动抓取（日频）· 指标基线由真实数据 20 日变化推导，事件影响为规则化假设，仅供研究参考 · 运行 python 宏观分析框架.py 更新</div>
+</main>
+
+<!-- ================= 周期 ================= -->
+<main class="view" id="view-cycle">
+  <div class="view-head">
+    <div>
+      <h2>宏观周期定位</h2>
+      <p>美林投资时钟 · 盖特纳技术成熟度曲线（Gartner Hype Cycle）· 长期/中期/库存周期谱系</p>
+    </div>
+    <div class="note">周期判断由真实数据动量近似推导<br>属研究框架，非投资建议</div>
+  </div>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>美林投资时钟</h2>
+      <span class="hint" id="clockHint">正在计算增长 / 通胀动能…</span>
+    </div>
+    <div class="cycle-clock-wrap">
+      <div class="clock-svg" id="clockChart"></div>
+      <div class="clock-side">
+        <div class="clock-quad">
+          <div class="cq-label">当前象限</div>
+          <div class="cq-name" id="clockQuad">--</div>
+          <div class="cq-desc" id="clockQuadDesc">--</div>
+        </div>
+        <div class="clock-why" id="clockWhy"></div>
+        <table class="clock-assets" id="clockAssets"></table>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>盖特纳技术成熟度曲线</h2>
+      <span class="hint" id="gartnerHint">正在定位科技板块所处阶段…</span>
+    </div>
+    <div class="gartner-wrap">
+      <div class="gartner-svg" id="gartnerChart"></div>
+      <div class="gartner-side">
+        <div class="gar-basis" id="gartnerBasis">--</div>
+        <div id="gartnerStages"></div>
+        <div class="gar-detail" id="gartnerDetail">点击图中技术点或阶段，查看详细判断</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>周期谱系</h2>
+      <span class="hint">点击时间轴或卡片，查看各周期的顶 / 底年份</span>
+    </div>
+    <div class="cycle-timeline" id="cycleTimeline"></div>
+    <div class="cycle-cards" id="cycleCards"></div>
+  </section>
+
+  <div class="foot">增长动能 = 成长/科技 ETF 20 日平均涨幅 + 南向资金趋势；通胀动能 = 有色/黄金 20 日涨幅 + 中美 CPI 均值 · 长周期（康波 / 库兹涅茨 / 债务）为定性框架 · 仅供研究参考</div>
+</main>
+
+<!-- ================= 债券 ================= -->
+<main class="view" id="view-bond">
+  <div class="view-head">
+    <div>
+      <h2>债券价格走势</h2>
+      <p>中债 3月 / 10年 / 30年 · 美债 2月 / 10年 / 30年 · 中美 10Y 利差</p>
+    </div>
+    <div class="note">收益率下行 ⇒ 债券价格上行<br>收益率上行 ⇒ 债券价格下行</div>
+  </div>
+
+  <section class="panel bond-signal-panel" style="margin-bottom:16px">
+    <div class="panel-head">
+      <h2>债券判断</h2>
+      <span class="hint">依据 10Y 国债收益率 20 日变化自动判定</span>
+    </div>
+
+    <div class="bond-signal">
+      <div class="signal-group">
+        <div class="signal-title">美元政策预期</div>
+        <div class="signal-opts">
+          <span class="signal-opt" data-key="policy" data-value="hike">加息预期</span>
+          <span class="signal-opt" data-key="policy" data-value="cut">降息预期</span>
+        </div>
+      </div>
+
+      <div class="signal-group">
+        <div class="signal-title">人民币国债利率</div>
+        <div class="signal-opts">
+          <span class="signal-opt" data-key="cnrate" data-value="up">上行</span>
+          <span class="signal-opt" data-key="cnrate" data-value="down">下行</span>
+          <span class="signal-opt" data-key="cnrate" data-value="flat">走平</span>
+        </div>
+      </div>
+
+      <div class="signal-group">
+        <div class="signal-title">美债利率</div>
+        <div class="signal-opts">
+          <span class="signal-opt" data-key="usrate" data-value="up">上行</span>
+          <span class="signal-opt" data-key="usrate" data-value="down">下行</span>
+          <span class="signal-opt" data-key="usrate" data-value="flat">走平</span>
+        </div>
+      </div>
+
+      <div class="signal-group">
+        <div class="signal-title">人民币国债价格</div>
+        <div class="signal-opts">
+          <span class="signal-opt" data-key="cnprice" data-value="up">上升</span>
+          <span class="signal-opt" data-key="cnprice" data-value="down">下降</span>
+        </div>
+      </div>
+
+      <div class="signal-group">
+        <div class="signal-title">美债价格</div>
+        <div class="signal-opts">
+          <span class="signal-opt" data-key="usprice" data-value="up">上升</span>
+          <span class="signal-opt" data-key="usprice" data-value="down">下降</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="signal-summary" id="bondSignalSummary"></div>
+  </section>
+
+  <div class="chart-grid">
+    <section class="panel chart-panel">
+      <div class="chart-head">
+        <h3>中国国债收益率（3M / 10Y / 30Y）</h3>
+        <div class="seg" data-chart="cn">
+          <button class="seg-btn active" data-mode="day">日线</button>
+          <button class="seg-btn" data-mode="week">周线</button>
+          <button class="seg-btn" data-mode="month">月线</button>
+        </div>
+      </div>
+      <div class="chart" id="chartCnBond"></div>
+    </section>
+
+    <section class="panel chart-panel">
+      <div class="chart-head">
+        <h3>美国国债收益率（2M / 10Y / 30Y）</h3>
+        <div class="seg" data-chart="us">
+          <button class="seg-btn active" data-mode="day">日线</button>
+          <button class="seg-btn" data-mode="week">周线</button>
+          <button class="seg-btn" data-mode="month">月线</button>
+        </div>
+      </div>
+      <div class="chart" id="chartUsBond"></div>
+    </section>
+
+    <section class="panel chart-panel">
+      <div class="chart-head">
+        <h3>中美 10Y 国债收益率与利差</h3>
+        <div class="seg" data-chart="compare">
+          <button class="seg-btn active" data-mode="day">日线</button>
+          <button class="seg-btn" data-mode="week">周线</button>
+          <button class="seg-btn" data-mode="month">月线</button>
+        </div>
+      </div>
+      <div class="chart" id="chartCompare"></div>
+    </section>
+
+    <section class="panel chart-panel">
+      <div class="chart-head">
+        <h3>美元指数走势（UDI）</h3>
+        <div class="seg" data-chart="dx">
+          <button class="seg-btn active" data-mode="day">日线</button>
+          <button class="seg-btn" data-mode="week">周线</button>
+          <button class="seg-btn" data-mode="month">月线</button>
+        </div>
+      </div>
+      <div class="chart" id="chartDollarIndex"></div>
+    </section>
+
+    <section class="panel chart-panel">
+      <div class="chart-head">
+        <h3>期限利差走势（10Y−1Y / 10Y−2Y / 10Y−3M）</h3>
+        <div class="seg" data-chart="spreads">
+          <button class="seg-btn active" data-mode="day">日线</button>
+          <button class="seg-btn" data-mode="week">周线</button>
+          <button class="seg-btn" data-mode="month">月线</button>
+        </div>
+      </div>
+      <div class="chart" id="chartSpreads"></div>
+    </section>
+
+    <section class="panel chart-panel">
+      <div class="chart-head">
+        <h3>实际利率（10Y − CPI 同比）</h3>
+        <div class="seg" data-chart="real">
+          <button class="seg-btn active" data-mode="day">日线</button>
+          <button class="seg-btn" data-mode="week">周线</button>
+          <button class="seg-btn" data-mode="month">月线</button>
+        </div>
+      </div>
+      <div class="chart" id="chartReal"></div>
+    </section>
+
+    <section class="panel chart-panel span-2">
+      <div class="chart-head">
+        <h3>远期利率与隐含政策概率</h3>
+        <div class="seg" data-chart="forward">
+          <button class="seg-btn active" data-mode="day">日线</button>
+          <button class="seg-btn" data-mode="week">周线</button>
+          <button class="seg-btn" data-mode="month">月线</button>
+        </div>
+      </div>
+      <div class="chart" id="chartForward"></div>
+    </section>
+
+    <section class="panel chart-panel">
+      <div class="chart-head">
+        <h3>10Y 国债收益率与十年国债ETF走势（左轴：收益率% · 右轴：价格）</h3>
+        <div class="seg" data-chart="bondCnEtf">
+          <button class="seg-btn active" data-mode="day">日线</button>
+          <button class="seg-btn" data-mode="week">周线</button>
+          <button class="seg-btn" data-mode="month">月线</button>
+        </div>
+      </div>
+      <div class="chart" id="chartBondCnEtf"></div>
+    </section>
+
+    <section class="panel chart-panel">
+      <div class="chart-head">
+        <h3>10Y 美债收益率与 IEF 美债ETF走势（左轴：收益率% · 右轴：价格）</h3>
+        <div class="seg" data-chart="bondUsEtf">
+          <button class="seg-btn active" data-mode="day">日线</button>
+          <button class="seg-btn" data-mode="week">周线</button>
+          <button class="seg-btn" data-mode="month">月线</button>
+        </div>
+      </div>
+      <div class="chart" id="chartBondUsEtf"></div>
+    </section>
+  </div>
+
+  <div class="foot">数据源：akshare · bond_china_yield（中债曲线）/ bond_gb_us_sina（美债）/ 511260 十年国债ETF / IEF 美债ETF · 美元指数：东财全球指数 UDI · 日频</div>
+</main>
+
+<!-- ================= A股资金流向 ================= -->
+<main class="view" id="view-ashare">
+  <div class="view-head">
+    <div>
+      <h2>A股资金流向</h2>
+      <p>股债性价比（ERP） · 两融杠杆 · 新发基金 · 14 个行业 ETF（前复权）走势与方向判断</p>
+    </div>
+    <div class="note">ERP 高 ⇒ 股票相对债券便宜<br>ERP 低 ⇒ 债券性价比抬升</div>
+  </div>
+
+  <section class="panel bond-signal-panel" style="margin-bottom:16px">
+    <div class="panel-head">
+      <h2>行业方向判断</h2>
+      <span class="hint">依据各 ETF 前复权收盘价与 MA20 / MA60 趋势自动判定</span>
+    </div>
+
+    <div class="market-tags" id="ashareMarketTags"></div>
+    <div class="industry-grid" id="industryGrid"></div>
+    <div class="signal-summary" id="ashareSignalSummary"></div>
+  </section>
+
+  <div class="chart-nav" id="chartNav"></div>
+
+  <div class="chart-grid" id="ashareCharts">
+    <section class="panel chart-panel" id="panelErp">
+      <div class="chart-head">
+        <h3>股债性价比 ERP（沪深300 盈利收益率 − 10Y 国债）</h3>
+      </div>
+      <div class="chart" id="chartErp"></div>
+    </section>
+
+    <section class="panel chart-panel" id="panelFund">
+      <div class="chart-head">
+        <h3>新发基金月度规模（偏股 / 固收）</h3>
+      </div>
+      <div class="chart" id="chartFund"></div>
+    </section>
+  </div>
+
+  <div class="foot">数据源：akshare · 沪深300 PE / 南向资金 / 新发基金 / 行业 ETF（前复权）· 新发基金按成立日汇总，A/C 份额可能重复计入</div>
+</main>
+
+<!-- ================= 黄金 ================= -->
+<main class="view" id="view-gold">
+  <div class="view-head">
+    <div>
+      <h2>黄金价格走势</h2>
+      <p>国际金价（COMEX 黄金，美元/盎司） · 黄金股 ETF 517520 单位净值</p>
+    </div>
+    <div class="note">左轴：国际金价（美元/盎司）<br>右轴：黄金股 ETF 净值（元）</div>
+  </div>
+
+  <div class="metric-grid" id="goldMetrics" style="margin-bottom:16px;grid-template-columns:repeat(2,minmax(0,1fr));max-width:560px"></div>
+
+  <div class="chart-grid">
+    <section class="panel chart-panel span-2">
+      <div class="chart-head">
+        <h3>国际金价与黄金股 ETF 走势（左轴：美元/盎司 · 右轴：元）</h3>
+        <div class="seg" data-chart="goldCombo">
+          <button class="seg-btn active" data-mode="day">日线</button>
+          <button class="seg-btn" data-mode="week">周线</button>
+          <button class="seg-btn" data-mode="month">月线</button>
+        </div>
+      </div>
+      <div class="chart combo" id="chartGoldCombo"></div>
+    </section>
+
+    <section class="panel chart-panel span-2">
+      <div class="chart-head">
+        <h3>美联储联邦基金利率与有色金属ETF走势（左轴：利率% · 右轴：元）</h3>
+        <div class="seg" data-chart="fedNonferrous">
+          <button class="seg-btn active" data-mode="day">日线</button>
+          <button class="seg-btn" data-mode="week">周线</button>
+          <button class="seg-btn" data-mode="month">月线</button>
+        </div>
+      </div>
+      <div class="chart" id="chartFedNonferrous"></div>
+    </section>
+  </div>
+
+  <div class="foot">数据源：akshare · futures_foreign_hist(GC) / 天天基金 pingzhongdata / 美联储目标利率 FRED DFEDTARU / 有色金属ETF 512400 · 区间自 2023-01-01 起</div>
+</main>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------------- 数据读取 ---------------- */
+  var RAW = window.MACRO_DATA || {};
+  var DATA = {
+    updated_at: RAW.updated_at || '--',
+    bond: RAW.bond || {},
+    gold: RAW.gold || {},
+    gold_etf: RAW.gold_etf || {},
+    dollar: RAW.dollar || {},
+    nonferrous_etf: RAW.nonferrous_etf || {},
+    ashare: RAW.ashare || {}
+  };
+  var CN = DATA.bond.cn || {};
+  var US = DATA.bond.us || {};
+  var BOND_H = DATA.bond.history || {};
+  var FEDH = BOND_H.fed || {};
+  var BHC = BOND_H.cn || {};
+  var BHU = BOND_H.us || {};
+  var BHP = BOND_H.compare || {};
+  var BHS = BOND_H.spreads || {};
+  var BHR = BOND_H.real || {};
+  var BHF = BOND_H.forward || {};
+  var BOND_ETFS = DATA.bond.etfs || {};
+  var BCE = BOND_ETFS.cn || {};
+  var BUE = BOND_ETFS.us || {};
+  var BCEH = BCE.history || {};
+  var BUEH = BUE.history || {};
+  var DX = DATA.dollar || {};
+  var DXH = DX.history || {};
+  var FWD = DATA.bond.forward || {};
+  var POLICY = DATA.bond.policy || {};
+  var GOLD = DATA.gold || {};
+  var GH = GOLD.history || {};
+  var ETF = DATA.gold_etf || {};
+  var EH = ETF.history || {};
+  var NF = DATA.nonferrous_etf || {};
+  var NFH = NF.history || {};
+
+  var ASHARE = DATA.ashare || {};
+  var AERP = ASHARE.erp || {};
+  var ASOUTH = ASHARE.south || {};
+  var AFUND = ASHARE.fund || {};
+  var AETFS = ASHARE.etfs || [];
+  var AERP_H = AERP.history || {};
+  var AFUND_H = AFUND.history || {};
+
+  /* ---------------- 工具 ---------------- */
+  function $(id){ return document.getElementById(id); }
+  function val(x, d){
+    if (x === null || x === undefined || isNaN(x)) return '--';
+    return Number(x).toFixed(d === undefined ? 2 : d);
+  }
+  function pct(x, d){
+    if (x === null || x === undefined || isNaN(x)) return '--';
+    var n = Number(x);
+    return (n > 0 ? '+' : '') + n.toFixed(d === undefined ? 2 : d) + '%';
+  }
+  function cls(x){ return (x === null || x === undefined) ? '' : (x > 0 ? 'up' : (x < 0 ? 'down' : '')); }
+  function metric(label, value, foot, tone, tag){
+    return '<div class="metric">'
+      + '<div class="m-label"><span>' + label + '</span>' + (tag ? '<span class="tag">' + tag + '</span>' : '') + '</div>'
+      + '<div class="m-value ' + (tone || '') + '">' + value + '</div>'
+      + '<div class="m-foot">' + (foot || '&nbsp;') + '</div>'
+      + '</div>';
+  }
+  function setText(id, t){ var el = $(id); if(el) el.textContent = t; }
+
+  /* ---------------- 指标与事件定义 ---------------- */
+  // 中间层指标：黄金价格 / 原油价格 / 股票价格 / 债券价格 / 流动性 / 科技预期
+  var IND_LIST = ['黄金价格','原油价格','股票价格','债券价格','流动性','科技预期'];
+  var IND_META = {
+    '黄金价格': { up:'上涨', down:'下跌', flat:'震荡' },
+    '原油价格': { up:'上涨', down:'下跌', flat:'震荡' },
+    '股票价格': { up:'上涨', down:'下跌', flat:'震荡' },
+    '债券价格': { up:'上涨', down:'下跌', flat:'震荡' },
+    '流动性':   { up:'宽松', down:'收紧', flat:'中性' },
+    '科技预期': { up:'利好', down:'利空', flat:'中性' }
+  };
+  // 配置阶段资产 → 由哪些指标合成
+  var ASSET_MAP = [
+    { name:'黄金',   from:['黄金价格'] },
+    { name:'石油',   from:['原油价格'] },
+    { name:'美股',   from:['股票价格','科技预期'] },
+    { name:'国债',   from:['债券价格'] },
+    { name:'人民币', from:['流动性'] }
+  ];
+  function _d(dir, strength, reason){ return { dir:dir, strength:strength, reason:reason }; }
+
+  var EVENTS = {
+    hike: {
+      name:'美联储加息预期', tone:'bear',
+      reason:[
+        '美联储释放鹰派信号 / 通胀粘性超预期',
+        '市场上修未来政策利率路径，加息预期升温',
+        '美债收益率上行、实际利率抬升，美元指数走强',
+        '全球流动性趋紧，资金成本上升',
+        '债券价格下跌、股票估值承压、黄金与原油等美元计价资产走弱'
+      ],
+      delta:{
+        '黄金价格':_d('down',2,'实际利率抬升 + 美元走强，金价下跌预期'),
+        '原油价格':_d('down',1,'需求预期走弱 + 美元走强，油价偏弱'),
+        '股票价格':_d('down',2,'贴现率上升，估值承压，股票下跌预期'),
+        '债券价格':_d('down',2,'收益率上行，债券价格下跌预期明确'),
+        '流动性':  _d('down',2,'加息收紧流动性'),
+        '科技预期':_d('down',1,'估值承压，科技预期转弱')
+      }
+    },
+    cut: {
+      name:'美联储降息预期', tone:'bull',
+      reason:[
+        '美联储释放鸽派信号 / 通胀回落',
+        '市场下修未来政策利率路径，降息预期升温',
+        '美债收益率下行、实际利率回落，美元指数走弱',
+        '全球流动性预期宽松，资金成本下降',
+        '债券价格上涨、股票估值修复、黄金与原油等美元计价资产走强'
+      ],
+      delta:{
+        '黄金价格':_d('up',2,'实际利率下行 + 美元走弱，金价上涨预期'),
+        '原油价格':_d('up',1,'流动性宽松 + 美元走弱，油价有支撑'),
+        '股票价格':_d('up',2,'贴现率下降 + 流动性宽松，股票上涨预期'),
+        '债券价格':_d('up',2,'收益率下行，债券价格上涨预期明确'),
+        '流动性':  _d('up',2,'降息释放流动性'),
+        '科技预期':_d('up',2,'估值修复，科技预期改善')
+      }
+    },
+    ease: {
+      name:'央行释放流动性', tone:'bull',
+      reason:[
+        '央行降准 / 公开市场净投放 / 政策利率下调',
+        '资金利率下行，银行间流动性转松',
+        '国内风险偏好回升，人民币资产估值获得支撑',
+        '债券收益率下行、股票估值修复',
+        '流动性宽松带动原油等商品需求预期改善'
+      ],
+      delta:{
+        '黄金价格':_d('up',1,'实际利率下行，金价偏强'),
+        '原油价格':_d('up',1,'需求预期改善，油价偏强'),
+        '股票价格':_d('up',2,'估值修复，股票上涨预期'),
+        '债券价格':_d('up',2,'资金面宽松，债券价格上涨'),
+        '流动性':  _d('up',2,'央行主动投放，流动性宽松'),
+        '科技预期':_d('up',1,'风险偏好回升，科技预期改善')
+      }
+    },
+    tighten: {
+      name:'央行收紧流动性', tone:'bear',
+      reason:[
+        '央行回笼流动性 / 公开市场净回笼 / 政策利率上调',
+        '资金利率上行，银行间流动性趋紧',
+        '国内风险偏好回落，人民币资产估值承压',
+        '债券收益率上行、股票估值承压',
+        '流动性收紧带动原油等商品需求预期走弱'
+      ],
+      delta:{
+        '黄金价格':_d('down',1,'流动性收缩，金价偏弱'),
+        '原油价格':_d('down',1,'需求预期走弱，油价偏弱'),
+        '股票价格':_d('down',2,'流动性收紧，股票下跌预期'),
+        '债券价格':_d('down',2,'资金面收紧，债券价格承压'),
+        '流动性':  _d('down',2,'央行主动回笼，流动性收紧'),
+        '科技预期':_d('down',1,'风险偏好回落，科技预期转弱')
+      }
+    },
+    inflation_up: {
+      name:'通胀超预期', tone:'bear',
+      reason:[
+        'CPI / PCE / 核心通胀超预期上行',
+        '市场推迟降息时点，甚至重新计价加息',
+        '美债收益率上行、实际利率抬升，美元短期走强',
+        '流动性边际收紧，抗通胀资产受关注',
+        '债券价格下跌、股票估值承压，黄金抗通胀与利率上行形成对冲'
+      ],
+      delta:{
+        '黄金价格':_d('up',1,'抗通胀需求支撑，但实际利率上行对冲，中性偏多'),
+        '原油价格':_d('up',1,'通胀预期推升油价'),
+        '股票价格':_d('down',1,'紧缩预期升温，股票承压'),
+        '债券价格':_d('down',2,'收益率上行，债券价格下跌预期'),
+        '流动性':  _d('down',1,'紧缩预期收紧流动性'),
+        '科技预期':_d('down',1,'估值承压，科技预期转弱')
+      }
+    },
+    recession: {
+      name:'衰退预期升温', tone:'bear',
+      reason:[
+        '就业 / PMI / 消费数据走弱，衰退预期升温',
+        '市场押注央行降息救市，利率下行',
+        '避险情绪上升，资金流向债券与黄金',
+        '流动性预期转松，但商品需求预期下修',
+        '债券价格上涨、黄金上涨、原油价格下跌，股票盈利下修'
+      ],
+      delta:{
+        '黄金价格':_d('up',2,'避险 + 降息预期，金价上涨预期'),
+        '原油价格':_d('down',2,'需求预期走弱，油价下跌预期强烈'),
+        '股票价格':_d('down',1,'盈利下修，股票短期承压'),
+        '债券价格':_d('up',2,'避险 + 降息，债券价格上涨预期'),
+        '流动性':  _d('up',1,'降息预期下流动性转松'),
+        '科技预期':_d('down',1,'需求走弱，科技预期转弱')
+      }
+    },
+    growth_up: {
+      name:'增长超预期', tone:'bull',
+      reason:[
+        '就业 / PMI / 消费数据强劲，增长超预期',
+        '降息预期降温，利率上行',
+        '风险偏好回升，企业盈利预期上修',
+        '原油等商品需求预期改善',
+        '股票价格上涨、债券价格承压，黄金受利率上行压制'
+      ],
+      delta:{
+        '黄金价格':_d('down',1,'利率上行 + 避险消退，金价偏弱'),
+        '原油价格':_d('up',2,'需求预期改善，油价上涨预期'),
+        '股票价格':_d('up',2,'盈利 + 风险偏好，股票上涨预期'),
+        '债券价格':_d('down',1,'利率上行，债券价格承压'),
+        '流动性':  _d('flat',0,'增长与紧缩预期相互对冲，中性'),
+        '科技预期':_d('up',1,'盈利预期上修，科技预期改善')
+      }
+    },
+    tech_strong: {
+      name:'美股半导体指数大涨', tone:'bull',
+      reason:[
+        '美股半导体指数大涨 / AI 产业链催化',
+        '科技景气上行，科技企业盈利预期上修',
+        '风险偏好回升，资金流向成长板块',
+        '科技类股票上涨预期升温，带动大盘跟涨',
+        '债券因资金分流小幅承压，黄金与原油影响有限'
+      ],
+      delta:{
+        '黄金价格':_d('flat',0,'避险需求变化有限，中性'),
+        '原油价格':_d('flat',0,'与科技行情关联较弱，中性'),
+        '股票价格':_d('up',2,'科技股上涨预期，带动股票价格上涨'),
+        '债券价格':_d('down',1,'风险偏好回升，资金分流，债价小幅承压'),
+        '流动性':  _d('flat',0,'流动性无直接变化，中性'),
+        '科技预期':_d('up',2,'半导体景气上行，科技预期明显改善')
+      }
+    },
+    tech_weak: {
+      name:'科技股大幅回调', tone:'bear',
+      reason:[
+        '科技股大幅回调 / 半导体板块利空',
+        '科技景气预期下修，科技企业盈利预期走弱',
+        '风险偏好回落，资金阶段性撤离成长板块',
+        '科技类股票下跌预期升温，拖累大盘',
+        '避险资金流入债券与黄金，债券价格与金价获支撑'
+      ],
+      delta:{
+        '黄金价格':_d('up',1,'避险需求上升，金价获支撑'),
+        '原油价格':_d('flat',0,'与科技行情关联较弱，中性'),
+        '股票价格':_d('down',2,'科技股下跌预期，带动股票价格下跌'),
+        '债券价格':_d('up',1,'避险资金流入，债价获支撑'),
+        '流动性':  _d('flat',0,'流动性无直接变化，中性'),
+        '科技预期':_d('down',2,'半导体景气回落，科技预期明显转弱')
+      }
+    },
+    geo_conflict: {
+      name:'地缘冲突 / 供给冲击', tone:'bull',
+      reason:[
+        '地缘冲突升级 / 主要产油国供给中断',
+        '原油风险溢价飙升，油价跳升',
+        '通胀预期上行，货币政策制约加大',
+        '避险情绪升温，资金流向黄金',
+        '原油与黄金价格上涨、债券价格承压，风险资产短期回落'
+      ],
+      delta:{
+        '黄金价格':_d('up',2,'避险 + 通胀对冲，金价上涨预期'),
+        '原油价格':_d('up',2,'供给冲击，油价上涨预期强烈'),
+        '股票价格':_d('down',1,'避险 + 成本上升，股票承压'),
+        '债券价格':_d('down',1,'通胀预期上行，债券价格承压'),
+        '流动性':  _d('flat',0,'影响中性'),
+        '科技预期':_d('down',1,'风险偏好回落，科技预期转弱')
+      }
+    },
+    supply_glut: {
+      name:'原油供给过剩', tone:'bear',
+      reason:[
+        'OPEC+ 增产 / 主要产油国供给释放 / 需求不及预期',
+        '原油库存累积，油价下行',
+        '通胀预期回落，货币政策宽松空间打开',
+        '中下游成本改善，上游资源板块承压',
+        '原油价格下跌、债券价格获支撑，股票因成本改善偏强'
+      ],
+      delta:{
+        '黄金价格':_d('flat',0,'通胀回落但降息预期支撑，中性'),
+        '原油价格':_d('down',2,'供给过剩，油价下跌预期强烈'),
+        '股票价格':_d('up',1,'成本下降，盈利改善，股票偏强'),
+        '债券价格':_d('up',1,'通胀回落，债券价格获支撑'),
+        '流动性':  _d('flat',0,'影响中性'),
+        '科技预期':_d('flat',0,'影响中性')
+      }
+    },
+    dollar_weak: {
+      name:'美元走弱', tone:'bull',
+      reason:[
+        '美元指数下行 / 美国相对优势收敛',
+        '美元计价资产估值修复',
+        '资本流向非美市场，人民币走强',
+        '黄金、原油等商品价格获得支撑',
+        '流动性边际改善，股票与科技预期回暖'
+      ],
+      delta:{
+        '黄金价格':_d('up',2,'美元走弱，金价上涨预期'),
+        '原油价格':_d('up',1,'美元计价，油价获支撑'),
+        '股票价格':_d('up',1,'美元走弱利好跨国盈利，股票偏强'),
+        '债券价格':_d('flat',0,'影响中性'),
+        '流动性':  _d('up',1,'美元走弱，全球流动性边际改善'),
+        '科技预期':_d('up',1,'风险偏好回升，科技预期改善')
+      }
+    },
+    dollar_strong: {
+      name:'美元走强', tone:'bear',
+      reason:[
+        '美元指数上行 / 美国相对优势扩大',
+        '美元计价资产估值承压',
+        '资本回流美元，人民币走弱',
+        '黄金、原油等商品价格承压',
+        '流动性边际收紧，股票与科技预期走弱'
+      ],
+      delta:{
+        '黄金价格':_d('down',2,'美元走强，金价下跌预期'),
+        '原油价格':_d('down',1,'美元计价，油价承压'),
+        '股票价格':_d('down',1,'美元走强不利跨国盈利，股票偏弱'),
+        '债券价格':_d('flat',0,'影响中性'),
+        '流动性':  _d('down',1,'美元走强，全球流动性边际收紧'),
+        '科技预期':_d('down',1,'风险偏好回落，科技预期转弱')
+      }
+    },
+    dollar_high: {
+      name:'美元指数高位 + 加息预期', tone:'bear',
+      reason:[
+        '美元指数处于高位（105 上方）、近 20 日走强，同时美债短端隐含加息概率仍高，边际加息预期未消',
+        '美债收益率维持高位 / 短端再度上行，美国实际利率抬升，美元资产吸引力上升',
+        '资金回流美元，全球美元流动性收紧；非美货币承压，人民币面临贬值与资本外流压力',
+        '美元计价的大宗商品（黄金、原油）价格承压；高利率压制长久期资产（债券、成长/科技股）估值',
+        '新兴市场与 A 股风险偏好回落、股票估值承压；进而可能触发人民币贬值、资本外流、商品抛售等连锁事件'
+      ],
+      delta:{
+        '黄金价格':_d('down',2,'美元高位 + 实际利率抬升，金价下跌预期明确'),
+        '原油价格':_d('down',1,'美元计价承压 + 需求预期走弱，油价偏弱'),
+        '股票价格':_d('down',2,'资本外流 + 高利率估值承压，股票下跌预期'),
+        '债券价格':_d('down',1,'加息预期推升收益率，债券价格承压'),
+        '流动性':  _d('down',2,'美元高位 + 加息预期，全球流动性收紧'),
+        '科技预期':_d('down',1,'高利率压制成长估值 + 风险偏好回落，科技预期转弱')
+      }
+    }
+  };
+
+  /* ---------------- 首页指标 ---------------- */
+  function renderHome(){
+    $('updatedAt').textContent = DATA.updated_at || '--';
+    var dates = [CN.y10 && CN.y10.date, US.y10 && US.y10.date, GOLD.date].filter(Boolean);
+    $('snapshotDate').textContent = dates.length ? ('数据日期 ' + dates[0]) : '--';
+
+    var spread10 = DATA.bond.spread_10y;
+    var html = '';
+    html += metric('中债 3M', val(CN.y3m && CN.y3m.value, 3) + '<small style="font-size:10px;color:var(--muted)">%</small>', ((CN.y3m && CN.y3m.date) || '--'), 'gold');
+    html += metric('中债 10Y', val(CN.y10 && CN.y10.value, 3) + '<small style="font-size:10px;color:var(--muted)">%</small>', ((CN.y10 && CN.y10.date) || '--'), '');
+    html += metric('中债 30Y', val(CN.y30 && CN.y30.value, 3) + '<small style="font-size:10px;color:var(--muted)">%</small>', ((CN.y30 && CN.y30.date) || '--'), '');
+    html += metric('美债 2M', val(US.m2 && US.m2.value, 3) + '<small style="font-size:10px;color:var(--muted)">%</small>', ((US.m2 && US.m2.date) || '--'), '');
+    html += metric('美债 10Y', val(US.y10 && US.y10.value, 3) + '<small style="font-size:10px;color:var(--muted)">%</small>', ((US.y10 && US.y10.date) || '--'), '');
+    html += metric('中美 10Y 利差', val(spread10, 2) + '<small style="font-size:10px;color:var(--muted)">%</small>', '中债 − 美债', (spread10 > 0 ? 'up' : 'down'));
+    html += metric('国际金价', '$' + val(GOLD.price, 1), 'COMEX · ' + pct(GOLD.chg_pct), 'gold');
+    html += metric('黄金股ETF 净值', val(ETF.nav, 4), ETF.code + ' · 价格 ' + val(ETF.price, 3), 'gold', 'CNY');
+
+    $('metricGrid').innerHTML = html;
+  }
+
+  /* ---------------- 基线指标（由真实数据推导） ---------------- */
+  function _sgn(n){ return n > 0 ? 1 : (n < 0 ? -1 : 0); }
+  // 方向字符串 → 数值（'up'→1 / 'down'→-1 / 'flat'→0）
+  function _dval(dir){ return dir === 'up' ? 1 : (dir === 'down' ? -1 : 0); }
+  function _fmtChg(v){
+    if (v === null || v === undefined || isNaN(v)) return '数据不足';
+    return (v >= 0 ? '+' : '') + Number(v).toFixed(2);
+  }
+  function _exp(score, reason){
+    var s = Math.max(-2, Math.min(2, score));
+    var dir = s > 0.5 ? 'up' : (s < -0.5 ? 'down' : 'flat');
+    return { dir:dir, strength:Math.abs(s), reason:reason };
+  }
+  // 科技/成长类 ETF 平均 20 日涨跌幅（%），作为科技景气的代理指标
+  function _techChg20(){
+    var re = /科创|半导体|通信|创业板|AI|机器人/;
+    var arr = (AETFS || []).filter(function(it){ return it && re.test(it.name || '') && it.chg20 != null; });
+    if (!arr.length) return null;
+    var s = 0;
+    arr.forEach(function(it){ s += Number(it.chg20); });
+    return s / arr.length;
+  }
+
+  function computeBaseline(){
+    var base = {};
+
+    // 债券价格：政策方向 + 中/美 10Y 20日变化（收益率下行→债券价格上涨）
+    var cnKey = rateKeyOf(BHC.y10);
+    var usKey = rateKeyOf(BHU.y10);
+    var bscore = 0;
+    if (POLICY.direction === '降息') bscore += 1; else if (POLICY.direction === '加息') bscore -= 1;
+    if (cnKey === 'down') bscore += 1; else if (cnKey === 'up') bscore -= 1;
+    if (usKey === 'down') bscore += 1; else if (usKey === 'up') bscore -= 1;
+    base['债券价格'] = _exp(bscore, '政策' + (POLICY.direction || '中性') + ' + 中债10Y 20日' + (cnKey || '?') + ' / 美债10Y 20日' + (usKey || '?'));
+
+    // 黄金价格：金价 20 日动量 + 美实际利率 20 日（反向）
+    var gChg = seriesChange(GH.close || [], 20);
+    var rChg = seriesChange(BHR.us || [], 20);
+    base['黄金价格'] = _exp(_sgn(gChg) * 1 + _sgn(rChg) * -1, '金价20日 ' + _fmtChg(gChg) + '，美实际利率20日 ' + _fmtChg(rChg) + '（反向）');
+
+    // 原油价格：暂无实时数据，由所选事件驱动
+    base['原油价格'] = { dir:'flat', strength:0, reason:'暂无实时油价数据，由所选事件驱动' };
+
+    // 股票价格 / 科技预期：科技成长类 ETF 平均 20 日涨跌幅
+    var techChg = _techChg20();
+    var techReason = techChg == null ? '暂无科技/成长ETF数据' : ('科技/成长ETF平均20日 ' + _fmtChg(techChg) + '%');
+    base['股票价格'] = _exp(techChg == null ? 0 : _sgn(techChg), techReason);
+    base['科技预期'] = _exp(techChg == null ? 0 : _sgn(techChg), techReason);
+
+    // 流动性：政策方向（降息→宽松，加息→收紧）
+    var lscore = POLICY.direction === '降息' ? 1 : (POLICY.direction === '加息' ? -1 : 0);
+    base['流动性'] = _exp(lscore, '美联储' + (POLICY.direction || '中性')
+      + (POLICY.m2 != null ? '，2M ' + val(POLICY.m2, 2) + '% vs 目标 ' + val(POLICY.target, 2) + '%' : ''));
+
+    return base;
+  }
+
+  // 事件主导指标方向：事件给出方向时以事件为准，事件中性时沿用数据基线
+  function mergeExp(base, delta){
+    if (!delta) return base;
+    if (delta.dir === 'flat') return base;
+    return { dir:delta.dir, strength:delta.strength, reason:delta.reason || base.reason };
+  }
+
+  // 配置操作：与最终指标方向保持一致（上涨→买入 / 下跌→卖出 / 震荡→持有）
+  function actionByScore(score){
+    if (score > 0.5) return { t:'买入', cls:'buy' };
+    if (score < -0.5) return { t:'卖出', cls:'sell' };
+    return { t:'持有', cls:'hold' };
+  }
+
+  /* ---------------- 四段链路渲染 ---------------- */
+  function renderCurrentState(){
+    var pol = POLICY.direction || '中性';
+    var items = [];
+    items.push('<div class="cs-item">美联储：<b>' + pol + '</b>'
+      + (POLICY.target != null ? ' · 目标 ' + val(POLICY.target, 2) + '%' : '')
+      + (POLICY.prob != null ? ' · 隐含' + (pol === '加息' ? '加息' : '降息') + '概率 ' + val(Math.abs(POLICY.prob), 1) + '%' : '')
+      + '</div>');
+    var us10k = rateKeyOf(BHU.y10);
+    var dxu = _sgn(seriesChange(DXH.close || [], 20));
+    var gChg = seriesChange(GH.close || [], 20);
+    var us10Txt = us10k === 'up' ? '上行' : us10k === 'down' ? '下行' : '走平';
+    var dxuTxt = dxu > 0 ? '走强' : dxu < 0 ? '走弱' : '走平';
+    var dxPrice = DX.price;
+    var dxHigh = dxPrice != null && dxPrice >= 104;
+    items.push('<div class="cs-item">美债10Y 20日：<b class="' + (us10k === 'up' ? 'cs-up' : us10k === 'down' ? 'cs-down' : '') + '">' + us10Txt + '</b>'
+      + ' · 美元指数 <b>' + (dxPrice != null ? val(dxPrice, 2) : '--') + '</b>'
+      + '（20日 <b class="' + (dxu > 0 ? 'cs-up' : dxu < 0 ? 'cs-down' : '') + '">' + dxuTxt + (dxHigh ? '，偏高' : '') + '</b>）'
+      + ' · 金价20日：<b class="' + (gChg > 0 ? 'cs-up' : gChg < 0 ? 'cs-down' : '') + '">' + _fmtChg(gChg) + '</b>'
+      + '</div>');
+    $('currentState').innerHTML = '<div class="cs-title">当前宏观状态（自动识别）</div>' + items.join('');
+  }
+
+  function renderReason(ev){
+    var el = $('reasonFlow');
+    if (!ev){
+      el.innerHTML = '<div class="reason-step">未选择事件。当前显示由真实数据推导的基线预期；点击左侧任一事件，查看该事件如何改变推导与预期。</div>';
+      return;
+    }
+    var html = '';
+    ev.reason.forEach(function(step, i){
+      html += '<div class="reason-step"><span class="rn">' + (i + 1) + '</span>' + step + '</div>';
+    });
+    el.innerHTML = html;
+  }
+
+  function renderExpectations(ev){
+    var base = computeBaseline();
+    var html = '';
+    IND_LIST.forEach(function(k){
+      var b = base[k] || { dir:'flat', strength:0, reason:'—' };
+      var delta = ev ? (ev.delta[k] || null) : null;
+      var fin = mergeExp(b, delta);
+      var meta = IND_META[k] || { up:'上涨', down:'下跌', flat:'震荡' };
+      var baseTxt = meta[b.dir] + (b.strength >= 2 ? '（强）' : '');
+      var deltaTxt = delta
+        ? (delta.dir === 'flat' ? '中性/无影响' : (meta[delta.dir] + '（' + (delta.strength >= 2 ? '强' : delta.strength >= 1 ? '中' : '弱') + '）'))
+        : '未选事件';
+      html += '<div class="exp-card">'
+        + '<div class="ec-head"><span class="ec-name">' + k + '</span>'
+        + '<span class="ec-final ' + fin.dir + '">' + (fin.dir === 'up' ? '↑' : fin.dir === 'down' ? '↓' : '→') + ' ' + meta[fin.dir] + '</span></div>'
+        + '<div class="ec-row">当前：<b>' + baseTxt + '</b></div>'
+        + '<div class="ec-row">事件影响：<b>' + deltaTxt + '</b></div>'
+        + '<div class="ec-reason">' + (fin.reason || '—') + '</div>'
+        + '</div>';
+    });
+    $('expGrid').innerHTML = html;
+  }
+
+  function renderJudgment(ev){
+    var base = computeBaseline();
+    var html = '';
+    ASSET_MAP.forEach(function(asset){
+      var score = 0, parts = [];
+      asset.from.forEach(function(k){
+        var b = base[k] || { dir:'flat', strength:0 };
+        var delta = ev ? (ev.delta[k] || null) : null;
+        var fin = mergeExp(b, delta);
+        score += _dval(fin.dir) * fin.strength;
+        parts.push(k + (fin.dir === 'up' ? '↑' : fin.dir === 'down' ? '↓' : '→'));
+      });
+      var act = actionByScore(score);
+      html += '<div class="judge-row">'
+        + '<span class="j-name">' + asset.name + '</span>'
+        + '<span class="j-pill ' + act.cls + '">' + act.t + '</span>'
+        + '<span class="j-reason">' + parts.join(' · ') + '</span>'
+        + '</div>';
+    });
+    $('judgeList').innerHTML = html;
+  }
+
+  /* ---------------- 事件联动 ---------------- */
+  var EV_STORE = 'macro-event-v2';
+  var eventState = null;
+  try { eventState = JSON.parse(localStorage.getItem(EV_STORE) || 'null'); } catch(e){}
+  if (!EVENTS[eventState]) eventState = null;
+  // 首次加载按当前政策方向默认选中一个事件，让链路立即有内容
+  if (!eventState){
+    var dxUp = _sgn(seriesChange(DXH.close || [], 20)) > 0;
+    if (dxUp && POLICY.direction === '加息') eventState = 'dollar_high';
+    else if (POLICY.direction === '加息') eventState = 'hike';
+    else if (POLICY.direction === '降息') eventState = 'cut';
+  }
+
+  function applyEvent(){
+    document.querySelectorAll('.event-btn').forEach(function(btn){
+      btn.classList.toggle('active', btn.dataset.event === eventState);
+    });
+    var ev = eventState ? EVENTS[eventState] : null;
+    $('chainHint').textContent = ev
+      ? ('当前事件：' + ev.name + '（规则化推导，叠加数据基线）')
+      : '基线指标由真实数据 20 日变化推导，事件在此基础上产生预期变化';
+    renderCurrentState();
+    renderReason(ev);
+    renderExpectations(ev);
+    renderJudgment(ev);
+    try { localStorage.setItem(EV_STORE, JSON.stringify(eventState)); } catch(e){}
+  }
+
+  document.querySelectorAll('.event-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var key = btn.dataset.event;
+      eventState = (eventState === key) ? null : key;
+      applyEvent();
+    });
+  });
+
+  /* ---------------- 周期定位（美林时钟 / 盖特纳曲线 / 周期谱系） ---------------- */
+  function _avg(arr){
+    if (!arr || !arr.length) return null;
+    var s = 0;
+    arr.forEach(function(v){ s += Number(v); });
+    return s / arr.length;
+  }
+  function _etfAvg(re){
+    var arr = (AETFS || []).filter(function(it){ return it && re.test(it.name || '') && it.chg20 != null; });
+    if (!arr.length) return null;
+    return _avg(arr.map(function(it){ return Number(it.chg20); }));
+  }
+  function _pricePct20(arr){
+    if (!arr || arr.length < 21) return null;
+    var last = arr[arr.length - 1], prev = arr[arr.length - 21];
+    if (!last || !prev) return null;
+    return (last / prev - 1) * 100;
+  }
+  function _clamp1(x){ return Math.max(-1, Math.min(1, x)); }
+  function _fmtNum(v){ return (v == null) ? '--' : ((v >= 0 ? '+' : '') + Number(v).toFixed(2)); }
+  function _fmtPct(v){ return (v == null) ? '--' : ((v >= 0 ? '+' : '') + Number(v).toFixed(1) + '%'); }
+
+  // 增长动能：成长/科技 ETF 20 日平均涨幅 + 南向资金趋势
+  // 通胀动能：有色/黄金 20 日平均涨幅 + 中美 CPI 均值（相对 2% 目标）
+  function computeCycleSignals(){
+    var gChg = _etfAvg(/科创|创业板|半导体|通信|AI|机器人/);
+    var south = ASOUTH.trend === '流入' ? 1 : (ASOUTH.trend === '流出' ? -1 : 0);
+    var gScore = _clamp1((gChg == null ? 0 : gChg / 10) * 0.8 + south * 0.2);
+
+    var nfPct = _pricePct20(NFH.close || []);
+    var goldPct = _pricePct20(GH.close || []);
+    var commArr = [nfPct, goldPct].filter(function(v){ return v != null; });
+    var commPct = commArr.length ? _avg(commArr) : null;
+
+    var cpiCn = BHR.cn && BHR.cn.cpi;
+    var cpiUs = BHR.us && BHR.us.cpi;
+    var cpiAvg = (cpiCn != null && cpiUs != null) ? (cpiCn + cpiUs) / 2 : (cpiCn != null ? cpiCn : cpiUs);
+    var iScore = _clamp1((commPct == null ? 0 : commPct / 8) * 0.6 + (cpiAvg == null ? 0 : (cpiAvg - 2) / 2) * 0.4);
+
+    return { gScore:gScore, iScore:iScore, gChg:gChg, commPct:commPct, cpiAvg:cpiAvg, southTrend:ASOUTH.trend || '--' };
+  }
+
+  var QUAD = {
+    recovery:    { name:'复苏', desc:'增长上行、通胀回落：盈利改善叠加宽松，股票最优。',
+                   alloc:{ '股票':'over', '债券':'norm', '商品':'under', '现金':'under' } },
+    overheat:    { name:'过热', desc:'增长与通胀同步上行：需求旺盛推升商品，股票次之。',
+                   alloc:{ '股票':'norm', '债券':'under', '商品':'over', '现金':'under' } },
+    stagflation: { name:'滞胀', desc:'增长下行、通胀上行：盈利与估值双承压，现金与黄金为王。',
+                   alloc:{ '股票':'under', '债券':'under', '商品':'norm', '现金':'over' } },
+    recession:   { name:'衰退', desc:'增长与通胀同步下行：降息避险，债券最优。',
+                   alloc:{ '股票':'under', '债券':'over', '商品':'under', '现金':'norm' } }
+  };
+
+  function currQuadrant(sig){
+    var gUp = sig.gScore >= 0, iUp = sig.iScore >= 0;
+    if (gUp && !iUp) return 'recovery';
+    if (gUp && iUp) return 'overheat';
+    if (!gUp && iUp) return 'stagflation';
+    return 'recession';
+  }
+
+  function allocText(v){
+    if (v === 'over') return ['超配', 'alloc-over'];
+    if (v === 'under') return ['低配', 'alloc-under'];
+    return ['标配', 'alloc-norm'];
+  }
+
+  function renderClock(){
+    var sig = computeCycleSignals();
+    var qk = currQuadrant(sig);
+    var q = QUAD[qk];
+
+    $('clockHint').textContent = '增长动能 ' + _fmtNum(sig.gScore) + ' ｜ 通胀动能 ' + _fmtNum(sig.iScore);
+    $('clockQuad').textContent = q.name;
+    $('clockQuadDesc').textContent = q.desc;
+
+    $('clockWhy').innerHTML =
+      '增长动能 <b>' + _fmtNum(sig.gScore) + '</b>：成长/科技 ETF 20 日平均 <b>' + _fmtPct(sig.gChg) + '</b>，南向资金 <b>' + sig.southTrend + '</b>。<br>'
+      + '通胀动能 <b>' + _fmtNum(sig.iScore) + '</b>：有色/黄金 20 日平均 <b>' + _fmtPct(sig.commPct) + '</b>，中美 CPI 均值 <b>'
+      + (sig.cpiAvg == null ? '--' : Number(sig.cpiAvg).toFixed(2) + '%') + '</b>。';
+
+    var rows = ['股票', '债券', '商品', '现金'];
+    var tb = '';
+    rows.forEach(function(a){
+      var m = allocText(q.alloc[a]);
+      tb += '<tr><td>' + a + '</td><td><span class="alloc-pill ' + m[1] + '">' + m[0] + '</span></td></tr>';
+    });
+    $('clockAssets').innerHTML = '<thead><tr><th>资产</th><th>时钟建议</th></tr></thead><tbody>' + tb + '</tbody>';
+
+    // 四象限图
+    var colors = {
+      recovery:'rgba(34,197,94,.10)', overheat:'rgba(240,82,82,.10)',
+      stagflation:'rgba(245,158,11,.10)', recession:'rgba(56,132,255,.10)'
+    };
+    var rects = { recovery:[30,30], overheat:[160,30], stagflation:[160,160], recession:[30,160] };
+    var curRect = rects[qk];
+    var mx = Math.max(42, Math.min(278, 160 + sig.iScore * 115));
+    var my = Math.max(42, Math.min(278, 160 - sig.gScore * 115));
+
+    var svg = '<svg viewBox="0 0 320 320" xmlns="http://www.w3.org/2000/svg">';
+    ['recovery', 'overheat', 'stagflation', 'recession'].forEach(function(k){
+      var r = rects[k];
+      svg += '<rect x="' + r[0] + '" y="' + r[1] + '" width="130" height="130" rx="8" fill="' + colors[k] + '"/>';
+    });
+    svg += '<rect x="' + curRect[0] + '" y="' + curRect[1] + '" width="130" height="130" rx="8" fill="none" stroke="' + 'rgba(226,180,90,.55)" stroke-width="1.5"/>';
+    svg += '<line x1="160" y1="30" x2="160" y2="290" stroke="rgba(148,163,184,.22)" stroke-width="1"/>';
+    svg += '<line x1="30" y1="160" x2="290" y2="160" stroke="rgba(148,163,184,.22)" stroke-width="1"/>';
+    svg += '<text x="95" y="98" text-anchor="middle" fill="#cfdaeb" font-size="13" font-weight="600">复苏</text>';
+    svg += '<text x="95" y="115" text-anchor="middle" fill="#5f708a" font-size="9">增长↑ 通胀↓ · 股票</text>';
+    svg += '<text x="225" y="98" text-anchor="middle" fill="#cfdaeb" font-size="13" font-weight="600">过热</text>';
+    svg += '<text x="225" y="115" text-anchor="middle" fill="#5f708a" font-size="9">增长↑ 通胀↑ · 商品</text>';
+    svg += '<text x="225" y="228" text-anchor="middle" fill="#cfdaeb" font-size="13" font-weight="600">滞胀</text>';
+    svg += '<text x="225" y="245" text-anchor="middle" fill="#5f708a" font-size="9">增长↓ 通胀↑ · 现金</text>';
+    svg += '<text x="95" y="228" text-anchor="middle" fill="#cfdaeb" font-size="13" font-weight="600">衰退</text>';
+    svg += '<text x="95" y="245" text-anchor="middle" fill="#5f708a" font-size="9">增长↓ 通胀↓ · 债券</text>';
+    svg += '<text x="160" y="310" text-anchor="middle" fill="#5f708a" font-size="9">通胀 →</text>';
+    svg += '<text x="14" y="160" text-anchor="middle" fill="#5f708a" font-size="9" transform="rotate(-90 14 160)">增长 →</text>';
+    svg += '<circle cx="' + mx + '" cy="' + my + '" r="16" fill="rgba(226,180,90,.16)"/>';
+    svg += '<circle cx="' + mx + '" cy="' + my + '" r="6" fill="#e2b45a" stroke="#0b111c" stroke-width="2"/>';
+    svg += '<text x="' + mx + '" y="' + (my - 20) + '" text-anchor="middle" fill="#e2b45a" font-size="10">当前</text>';
+    svg += '</svg>';
+    $('clockChart').innerHTML = svg;
+  }
+
+  var GAR_STAGES = [
+    { key:'birth',   name:'技术萌芽期', x:60,  y:160, desc:'概念起步，关注度低', range:'2023–2024' },
+    { key:'peak',    name:'期望膨胀期', x:180, y:48,  desc:'资本追捧，估值透支', range:'2024–2026' },
+    { key:'trough',  name:'泡沫破裂期', x:330, y:156, desc:'预期落空，估值出清', range:'2026–2028' },
+    { key:'slope',   name:'稳步爬升期', x:470, y:106, desc:'模式验证，渗透率提升', range:'2028–2031' },
+    { key:'plateau', name:'实质生产期', x:570, y:90,  desc:'渗透见顶，增速放缓', range:'2031 之后' }
+  ];
+
+  // 图中标注的具体技术与所处阶段（年份为框架估计）
+  var GAR_TECHS = [
+    { name:'脑机接口', stage:'birth', x:78,  y:172, lx:78,  ly:161, anchor:'middle', year:'2023', maturity:'10 年以上', tone:'主题观察', note:'早期探索，监管与伦理待明确' },
+    { name:'量子计算', stage:'birth', x:112, y:160, lx:112, ly:175, anchor:'middle', year:'2024', maturity:'10 年以上', tone:'主题观察', note:'实验室阶段，商业化距离远' },
+    { name:'固态电池', stage:'birth', x:146, y:126, lx:146, ly:115, anchor:'middle', year:'2024', maturity:'8–10 年', tone:'早期布局', note:'技术路线未定，产业化早期' },
+    { name:'人形机器人', stage:'peak', x:172, y:78, lx:172, ly:66, anchor:'middle', year:'2025', maturity:'5–10 年', tone:'弹性大、回撤风险高', note:'主题热度高，量产与成本仍是瓶颈' },
+    { name:'生成式 AI', stage:'peak', x:200, y:50, lx:209, ly:43, anchor:'start', year:'2025', maturity:'2–5 年', tone:'高波动', note:'资本与媒体高度关注，估值透支，关注商业化落地' },
+    { name:'AI 智能体', stage:'peak', x:244, y:86, lx:244, ly:101, anchor:'middle', year:'2026', maturity:'3–5 年', tone:'高波动', note:'企业级应用加速，盈利模式待验证' },
+    { name:'元宇宙 / AR', stage:'trough', x:330, y:160, lx:330, ly:175, anchor:'middle', year:'2027', maturity:'5–10 年', tone:'左侧观察', note:'热度退潮，估值出清，等待硬件突破' },
+    { name:'自动驾驶', stage:'slope', x:470, y:106, lx:470, ly:94, anchor:'middle', year:'2030', maturity:'5–10 年', tone:'趋势持有', note:'L3/L4 商业化推进，渗透率稳步提升' },
+    { name:'先进制程半导体', stage:'plateau', x:558, y:92, lx:552, ly:79, anchor:'end', year:'2031+', maturity:'已成熟', tone:'看现金流与资本开支', note:'已进入规模生产，跟随半导体周期波动' }
+  ];
+
+  var garSelectedTech = null;
+
+  function gartnerStage(){
+    var chg = _etfAvg(/科创|半导体|AI|通信/);
+    var re = /科创|半导体|AI|通信|机器人/;
+    var items = (AETFS || []).filter(function(it){ return it && re.test(it.name || ''); });
+    var bull = 0, bear = 0;
+    items.forEach(function(it){
+      if (it.ma20 == null || it.ma60 == null || it.price == null) return;
+      if (it.price > it.ma20 && it.ma20 > it.ma60) bull += 1;
+      else if (it.price < it.ma20 && it.ma20 < it.ma60) bear += 1;
+    });
+    var half = Math.max(1, Math.ceil(items.length / 2));
+    var key = 'birth';
+    if (chg != null && chg > 12) key = 'peak';
+    else if (chg != null && chg < -8) key = 'trough';
+    else if (chg != null && chg > 0 && bull >= half) key = 'slope';
+    else if (chg != null && chg <= 0 && bear >= half) key = 'trough';
+    return { key:key, chg:chg, bull:bull, bear:bear, total:items.length };
+  }
+
+  function _garStageByKey(key){
+    var out = GAR_STAGES[0];
+    GAR_STAGES.forEach(function(s){ if (s.key === key) out = s; });
+    return out;
+  }
+
+  function garDetailHtml(tech){
+    if (!tech){
+      var g = gartnerStage();
+      var s = _garStageByKey(g.key);
+      return '<div class="gd-name">科技板块整体<span class="gd-tag">' + s.name + '</span></div>'
+        + '<div>阶段区间：<b>' + s.range + '</b> · 20 日动量：<b>' + _fmtPct(g.chg) + '</b> · 多头排列 <b>' + g.bull + '/' + g.total + '</b> 只</div>'
+        + '<div>' + s.desc + '。蓝色点为当前科技板块所处阶段；点击图中其他技术点或右侧阶段可查看详情。</div>';
+    }
+    var st = _garStageByKey(tech.stage);
+    return '<div class="gd-name">' + tech.name + '<span class="gd-tag">' + st.name + '</span></div>'
+      + '<div>阶段区间：<b>' + st.range + '</b> · 图中时间点：<b>' + tech.year + '</b> · 预计成熟：<b>' + tech.maturity + '</b></div>'
+      + '<div>' + tech.note + '</div>'
+      + '<div>配置含义：<b>' + tech.tone + '</b></div>';
+  }
+
+  function renderGartner(){
+    var g = gartnerStage();
+    var cur = _garStageByKey(g.key);
+
+    $('gartnerHint').textContent = '当前阶段：' + cur.name + '（科技 ETF 20 日 ' + _fmtPct(g.chg) + '）· 点击技术点查看详情';
+    $('gartnerBasis').innerHTML = '判断依据：科创/半导体/AI/通信 ETF 20 日平均涨跌幅 <b>' + _fmtPct(g.chg)
+      + '</b>；MA20&gt;MA60 多头排列 <b>' + g.bull + '/' + g.total + '</b> 只，空头排列 <b>' + g.bear + '/' + g.total + '</b> 只。';
+
+    var list = '';
+    GAR_STAGES.forEach(function(s){
+      list += '<div class="gar-stage' + (s.key === g.key ? ' cur' : '') + '" data-stage="' + s.key + '">'
+        + '<span class="gs-dot"></span><span>' + s.name + '</span>'
+        + '<span class="gs-desc">' + s.range + '</span></div>';
+    });
+    $('gartnerStages').innerHTML = list;
+
+    if (!garSelectedTech) $('gartnerDetail').innerHTML = garDetailHtml(null);
+
+    var svg = '<svg viewBox="0 0 600 268" xmlns="http://www.w3.org/2000/svg">';
+
+    // 横轴：年份刻度与网格
+    [2023, 2025, 2027, 2029, 2031].forEach(function(yr){
+      var x = 40 + (yr - 2023) * 60;
+      svg += '<line x1="' + x + '" y1="28" x2="' + x + '" y2="236" stroke="rgba(148,163,184,.07)" stroke-width="1"/>';
+      svg += '<line x1="' + x + '" y1="236" x2="' + x + '" y2="240" stroke="rgba(148,163,184,.3)" stroke-width="1"/>';
+      svg += '<text x="' + x + '" y="252" text-anchor="middle" fill="#5f708a" font-size="9">' + yr + '</text>';
+    });
+    svg += '<line x1="40" y1="236" x2="588" y2="236" stroke="rgba(148,163,184,.3)" stroke-width="1"/>';
+    svg += '<text x="588" y="264" text-anchor="end" fill="#5f708a" font-size="9">时间（年）→</text>';
+
+    // 纵轴：期望值
+    svg += '<line x1="40" y1="28" x2="40" y2="236" stroke="rgba(148,163,184,.3)" stroke-width="1"/>';
+    svg += '<text x="34" y="50" text-anchor="end" fill="#5f708a" font-size="9">高</text>';
+    svg += '<text x="34" y="126" text-anchor="end" fill="#5f708a" font-size="9">中</text>';
+    svg += '<text x="34" y="190" text-anchor="end" fill="#5f708a" font-size="9">低</text>';
+    svg += '<text x="14" y="130" text-anchor="middle" fill="#5f708a" font-size="9" transform="rotate(-90 14 130)">期望值 →</text>';
+
+    // 当前年份线
+    svg += '<line x1="220" y1="28" x2="220" y2="236" stroke="rgba(226,180,90,.35)" stroke-width="1" stroke-dasharray="4 4"/>';
+    svg += '<text x="220" y="22" text-anchor="middle" fill="#e2b45a" font-size="9">2026 当前</text>';
+
+    // 曲线
+    svg += '<path d="M50,178 C100,176 130,66 180,48 C232,33 274,132 330,158 C384,182 432,124 470,108 C512,90 548,92 584,90" fill="none" stroke="#e2b45a" stroke-width="2.5" stroke-linecap="round"/>';
+
+    // 阶段分界与名称
+    GAR_STAGES.forEach(function(s){
+      svg += '<line x1="' + s.x + '" y1="28" x2="' + s.x + '" y2="236" stroke="rgba(148,163,184,.1)" stroke-width="1" stroke-dasharray="3 4"/>';
+      svg += '<text x="' + s.x + '" y="214" text-anchor="middle" fill="' + (s.key === g.key ? '#e2b45a' : '#5f708a') + '" font-size="9.5">' + s.name + '</text>';
+    });
+
+    // 峰 / 谷年份标注
+    svg += '<text x="180" y="38" text-anchor="middle" fill="#f05252" font-size="9">峰值 2025</text>';
+    svg += '<text x="330" y="174" text-anchor="middle" fill="#22c55e" font-size="9">谷底 2027</text>';
+    svg += '<text x="570" y="80" text-anchor="middle" fill="#3884ff" font-size="9">平台期 2031+</text>';
+
+    // 科技板块当前定位（蓝点）
+    svg += '<circle cx="' + cur.x + '" cy="' + (cur.y - 10) + '" r="12" fill="rgba(56,132,255,.18)"/>';
+    svg += '<circle cx="' + cur.x + '" cy="' + (cur.y - 10) + '" r="5.5" fill="#3884ff" stroke="#0b111c" stroke-width="2"/>';
+    svg += '<text x="' + cur.x + '" y="' + (cur.y - 28) + '" text-anchor="middle" fill="#7fb0ff" font-size="9">科技板块</text>';
+
+    // 具体技术点（可点击）
+    GAR_TECHS.forEach(function(t){
+      var st = _garStageByKey(t.stage);
+      var col = st.key === 'peak' ? '#f05252' : (st.key === 'trough' ? '#22c55e' : (st.key === 'slope' ? '#e2b45a' : (st.key === 'plateau' ? '#3884ff' : '#8ea1bb')));
+      svg += '<g class="gar-tech" data-tech="' + t.name + '">';
+      svg += '<circle class="gt-dot" cx="' + t.x + '" cy="' + t.y + '" r="4.5" fill="' + col + '" stroke="rgba(11,17,28,.9)" stroke-width="1.5"/>';
+      svg += '<text x="' + t.lx + '" y="' + t.ly + '" text-anchor="' + t.anchor + '" fill="#9fb0c8" font-size="8.5">' + t.name + '</text>';
+      svg += '</g>';
+    });
+    svg += '</svg>';
+    $('gartnerChart').innerHTML = svg;
+  }
+
+  function getCycles(){
+    var capex = _etfAvg(/机器人|化工/);
+    var stockCycle = _etfAvg(/有色|煤炭|化工/);
+
+    var capexRead = capex == null ? '设备投资：数据不足'
+      : (capex > 3 ? '设备投资扩张（' + _fmtPct(capex) + '）'
+      : (capex < -3 ? '设备投资收缩（' + _fmtPct(capex) + '）' : '设备投资平稳（' + _fmtPct(capex) + '）'));
+    var invRead = stockCycle == null ? '库存周期：数据不足'
+      : (stockCycle > 3 ? '主动补库存（' + _fmtPct(stockCycle) + '）'
+      : (stockCycle < -3 ? '去库存（' + _fmtPct(stockCycle) + '）' : '库存平稳（' + _fmtPct(stockCycle) + '）'));
+
+    return [
+      { key:'kondratieff', name:'康波周期', len:'50–60 年', lane:0, start:1995, end:2035, peak:2008, trough:2025,
+        read:'第六轮技术革命（AI / 算力）起步期', basis:'长波技术框架 · 定性判断',
+        impl:'长期红利在科技成长，关注算力与应用落地',
+        more:'本轮康波由信息技术在 1991 年启动，2008 年见顶，2025 年前后完成出清，2026 年起进入 AI 驱动的回升段。' },
+      { key:'kuznets', name:'库兹涅茨周期', len:'15–25 年', lane:1, start:2005, end:2035, peak:2021, trough:2027,
+        read:'地产建筑长周期下行尾声', basis:'建筑 / 人口框架 · 定性判断',
+        impl:'地产链承压，需求向新经济与消费切换',
+        more:'上轮地产高点在 2021 年，当前处于下行段末段，框架估计 2027 年前后触底。' },
+      { key:'juglar', name:'朱格拉周期', len:'7–10 年', lane:2, start:2018, end:2029, peak:2024, trough:2027,
+        read:capexRead, basis:'机器人 / 化工 ETF 20 日平均',
+        impl:'扩张利好制造与设备，收缩利好防御',
+        more:'设备投资周期跨度 7–10 年：本轮高点约 2024 年，低点估计在 2027 年。' },
+      { key:'kitchin', name:'基钦周期', len:'3–4 年', lane:3, start:2022, end:2029, peak:2025, trough:2026,
+        read:invRead, basis:'有色 / 煤炭 / 化工 ETF 20 日平均',
+        impl:'补库存利好周期股与商品，去库存利好债券',
+        more:'库存周期 3–4 年一轮：2025 年为补库存高点，2026 年进入去库存低点，随后再度补库。' },
+      { key:'credit', name:'信贷 / 金融周期', len:'15–20 年', lane:4, start:2010, end:2035, peak:2021, trough:2026,
+        read:'政策' + (POLICY.direction || '中性') + '，2M 与目标利差 ' + (POLICY.implied_bp != null ? POLICY.implied_bp + 'bp' : '--'),
+        basis:'政策利率与流动性环境',
+        impl:'宽松利好风险资产，收紧利好现金与短债',
+        more:'信用扩张高点在 2021 年，当前处于收缩段，框架估计 2026 年前后见底。' },
+      { key:'debt', name:'债务周期（达利欧）', len:'50–75 年', lane:5, start:1995, end:2035, peak:2020, trough:2030,
+        read:'高利率 + 高债务 → 去杠杆压力', basis:'利率水平与政策空间框架 · 定性判断',
+        impl:'去杠杆期债券与黄金占优，股票波动加大',
+        more:'长期债务周期以 50–75 年为跨度：2020 年为宽松顶点，2022–2030 年处于去杠杆 / 再平衡阶段。' }
+    ];
+  }
+
+  var cycleHotKey = null;
+
+  function renderCycleTimeline(){
+    var cycles = getCycles();
+    var x0 = 95, y0 = 1995, scale = (890 - 95) / 40; // 1995 → 95, 2035 → 890
+    function X(yr){ return x0 + (yr - y0) * scale; }
+
+    var svg = '<svg viewBox="0 0 920 296" xmlns="http://www.w3.org/2000/svg">';
+
+    // 年份网格与刻度
+    [1995, 2000, 2005, 2010, 2015, 2020, 2025, 2030, 2035].forEach(function(yr){
+      var x = X(yr);
+      svg += '<line x1="' + x + '" y1="28" x2="' + x + '" y2="252" stroke="rgba(148,163,184,.07)" stroke-width="1"/>';
+      svg += '<text x="' + x + '" y="270" text-anchor="middle" fill="#5f708a" font-size="9">' + yr + '</text>';
+    });
+    svg += '<text x="890" y="288" text-anchor="end" fill="#5f708a" font-size="9">年份 →</text>';
+
+    // 当前年份线
+    svg += '<line x1="' + X(2026) + '" y1="24" x2="' + X(2026) + '" y2="252" stroke="rgba(226,180,90,.4)" stroke-width="1" stroke-dasharray="4 4"/>';
+    svg += '<text x="' + X(2026) + '" y="18" text-anchor="middle" fill="#e2b45a" font-size="9">2026 当前</text>';
+
+    cycles.forEach(function(c){
+      var y = 48 + c.lane * 38;
+      var hot = c.key === cycleHotKey;
+      svg += '<g class="tl-lane" data-key="' + c.key + '">';
+      svg += '<line x1="' + X(c.start) + '" y1="' + y + '" x2="' + X(c.end) + '" y2="' + y + '" stroke="' + (hot ? 'rgba(226,180,90,.55)' : 'rgba(148,163,184,.22)') + '" stroke-width="' + (hot ? 7 : 5) + '" stroke-linecap="round"/>';
+      svg += '<text x="86" y="' + (y + 4) + '" text-anchor="end" fill="' + (hot ? '#e2b45a' : '#93a3ba') + '" font-size="9.5">' + c.name + '</text>';
+      // 顶点
+      svg += '<path d="M' + (X(c.peak) - 5) + ',' + (y + 6) + ' L' + (X(c.peak) + 5) + ',' + (y + 6) + ' L' + X(c.peak) + ',' + (y - 4) + ' Z" fill="#f05252"/>';
+      svg += '<text x="' + X(c.peak) + '" y="' + (y - 10) + '" text-anchor="middle" fill="#ff8a8a" font-size="8.5">顶 ' + c.peak + '</text>';
+      // 低点
+      svg += '<path d="M' + (X(c.trough) - 5) + ',' + (y - 6) + ' L' + (X(c.trough) + 5) + ',' + (y - 6) + ' L' + X(c.trough) + ',' + (y + 4) + ' Z" fill="#22c55e"/>';
+      svg += '<text x="' + X(c.trough) + '" y="' + (y + 17) + '" text-anchor="middle" fill="#6ee7a0" font-size="8.5">底 ' + c.trough + '</text>';
+      svg += '</g>';
+    });
+
+    svg += '<text x="890" y="16" text-anchor="end" fill="#5f708a" font-size="8.5">▲ 顶点 · ▼ 低点（框架估计）</text>';
+    svg += '</svg>';
+    $('cycleTimeline').innerHTML = svg;
+  }
+
+  function renderCycleCards(){
+    var cycles = getCycles();
+    var html = '';
+    cycles.forEach(function(c){
+      var hot = c.key === cycleHotKey;
+      html += '<div class="cycle-card' + (hot ? ' hot open' : '') + '" data-key="' + c.key + '">'
+        + '<div class="cc-head"><span class="cc-name">' + c.name + '</span><span class="cc-len">' + c.len + '</span></div>'
+        + '<div class="cc-read">' + c.read + '</div>'
+        + '<div class="cc-dates">顶点 <b>' + c.peak + '</b> · 低点 <b>' + c.trough + '</b>（年）</div>'
+        + '<div class="cc-basis">' + c.basis + '</div>'
+        + '<div class="cc-impl">' + c.impl + '</div>'
+        + '<div class="cc-more">' + c.more + '</div>'
+        + '</div>';
+    });
+    $('cycleCards').innerHTML = html;
+  }
+
+  function toggleCycle(key){
+    cycleHotKey = (cycleHotKey === key) ? null : key;
+    renderCycleTimeline();
+    renderCycleCards();
+  }
+
+  $('cycleCards').addEventListener('click', function(e){
+    var node = e.target;
+    while (node && node !== this && !(node.getAttribute && node.getAttribute('data-key'))) node = node.parentNode;
+    if (node && node !== this && node.getAttribute) toggleCycle(node.getAttribute('data-key'));
+  });
+  $('cycleTimeline').addEventListener('click', function(e){
+    var node = e.target;
+    while (node && node !== this && !(node.getAttribute && node.getAttribute('data-key'))) node = node.parentNode;
+    if (node && node !== this && node.getAttribute) toggleCycle(node.getAttribute('data-key'));
+  });
+
+  // 盖特纳图：点击技术点 / 阶段查看详情
+  $('gartnerChart').addEventListener('click', function(e){
+    var node = e.target;
+    while (node && node !== this && !(node.getAttribute && node.getAttribute('data-tech'))) node = node.parentNode;
+    if (!node || node === this || !node.getAttribute) return;
+    var name = node.getAttribute('data-tech');
+    GAR_TECHS.forEach(function(t){ if (t.name === name) garSelectedTech = t; });
+    if (garSelectedTech) $('gartnerDetail').innerHTML = garDetailHtml(garSelectedTech);
+  });
+  $('gartnerStages').addEventListener('click', function(e){
+    var node = e.target;
+    while (node && node !== this && !(node.getAttribute && node.getAttribute('data-stage'))) node = node.parentNode;
+    if (!node || node === this || !node.getAttribute) return;
+    var s = _garStageByKey(node.getAttribute('data-stage'));
+    garSelectedTech = null;
+    $('gartnerDetail').innerHTML = '<div class="gd-name">' + s.name + '</div>'
+      + '<div>阶段区间：<b>' + s.range + '</b></div>'
+      + '<div>特征：' + s.desc + '。该阶段决定市场对技术的预期与估值，配置上应结合渗透率与盈利兑现度判断。</div>';
+  });
+
+  function renderCyclePage(){
+    renderClock();
+    renderGartner();
+    renderCycleTimeline();
+    renderCycleCards();
+  }
+
+  /* ---------------- 图表公共 ---------------- */
+  var charts = {};
+  var AXIS = '#7f90a8', GRID = 'rgba(148,163,184,.12)';
+  var chartModes = { cn:'day', us:'day', compare:'day', dx:'day', spreads:'day', real:'day', forward:'day', bondCnEtf:'day', bondUsEtf:'day', goldCombo:'day', fedNonferrous:'day' };
+
+  function initChart(key, id){
+    if (!charts[key]) charts[key] = echarts.init($(id));
+    return charts[key];
+  }
+
+  function baseOption(){
+    return {
+      backgroundColor:'transparent',
+      legend:{ top:4, right:8, type:'scroll', textStyle:{ color:'#93a3ba', fontSize:11 }, itemWidth:14, itemHeight:8, icon:'roundRect' },
+      tooltip:{
+        trigger:'axis',
+        backgroundColor:'rgba(13,20,31,.94)',
+        borderColor:'rgba(148,163,184,.28)',
+        textStyle:{ color:'#dbe5f3', fontSize:12 },
+        axisPointer:{ type:'cross', lineStyle:{ color:'rgba(148,163,184,.4)' } }
+      },
+      grid:{ left:58, right:62, top:44, bottom:62 },
+      xAxis:{
+        type:'category', data:[],
+        axisLine:{ lineStyle:{ color:GRID } }, axisTick:{ show:false },
+        axisLabel:{ color:AXIS, fontSize:10.5, hideOverlap:true,
+          formatter:function(v){ return v ? String(v).slice(5) : ''; } }
+      },
+      yAxis:{ type:'value', scale:true, axisLabel:{ color:AXIS, fontSize:10.5 }, splitLine:{ lineStyle:{ color:GRID } } },
+      dataZoom:[
+        { type:'inside', start:0, end:100 },
+        { type:'slider', height:16, bottom:12, start:0, end:100,
+          borderColor:'transparent', backgroundColor:'rgba(148,163,184,.08)',
+          fillerColor:'rgba(226,180,90,.18)', handleStyle:{ color:'#e2b45a' },
+          textStyle:{ color:AXIS, fontSize:10 } }
+      ]
+    };
+  }
+
+  function lineSeries(name, data, color, yIndex){
+    return {
+      name:name, type:'line', data:data, smooth:true, showSymbol:false,
+      connectNulls:true, yAxisIndex:yIndex || 0,
+      lineStyle:{ width:1.6, color:color }, itemStyle:{ color:color },
+      emphasis:{ focus:'series' }
+    };
+  }
+
+  /* ---------------- 均线（MA5 / MA20 / MA60） ---------------- */
+  var MA_DEFS = [
+    { period:5, color:'#8fa6c4', type:'dotted' },
+    { period:20, color:'#e2b45a', type:'dashed' },
+    { period:60, color:'#b06bd8', type:'dashdot' }
+  ];
+
+  function movingAverage(values, period){
+    var out = [];
+    for (var i = 0; i < values.length; i++){
+      if (i < period - 1){ out.push(null); continue; }
+      var sum = 0, ok = true;
+      for (var j = i - period + 1; j <= i; j++){
+        var v = values[j];
+        if (v === null || v === undefined || isNaN(v)){ ok = false; break; }
+        sum += Number(v);
+      }
+      out.push(ok ? +(sum / period).toFixed(6) : null);
+    }
+    return out;
+  }
+
+  function appendMA(series, values, yIndex){
+    MA_DEFS.forEach(function(d){
+      series.push({
+        name:'MA' + d.period, type:'line', data:movingAverage(values || [], d.period),
+        smooth:true, showSymbol:false, connectNulls:true, yAxisIndex:yIndex || 0,
+        lineStyle:{ width:1, color:d.color, type:d.type, opacity:.85 },
+        itemStyle:{ color:d.color }
+      });
+    });
+    return series;
+  }
+
+  function maPairs(pairs, period){
+    var values = pairs.map(function(p){ return p[1]; });
+    var ma = movingAverage(values, period);
+    var out = [];
+    for (var i = 0; i < pairs.length; i++){
+      if (ma[i] !== null) out.push([pairs[i][0], ma[i]]);
+    }
+    return out;
+  }
+
+  /* ---------------- 日/周/月聚合 ---------------- */
+  function periodKey(dateStr, mode){
+    var d = new Date(String(dateStr) + 'T00:00:00');
+    if (mode === 'week'){
+      var monday = new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7));
+      return 'w' + monday.getTime();
+    }
+    if (mode === 'month'){
+      return 'm' + d.getFullYear() + '-' + d.getMonth();
+    }
+    return 'd' + d.getTime();
+  }
+
+  function aggregateCategory(dates, columns, mode){
+    if (!dates || !dates.length) return { dates:[], columns: columns || [] };
+    if (mode === 'day') return { dates:dates, columns:columns };
+    var lastIdx = {};
+    dates.forEach(function(d, i){ lastIdx[periodKey(d, mode)] = i; });
+    var keys = Object.keys(lastIdx).sort(function(a, b){
+      return new Date(dates[lastIdx[a]]) - new Date(dates[lastIdx[b]]);
+    });
+    var outDates = [], outCols = columns.map(function(){ return []; });
+    keys.forEach(function(k){
+      var i = lastIdx[k];
+      outDates.push(dates[i]);
+      columns.forEach(function(col, ci){ outCols[ci].push(col[i]); });
+    });
+    return { dates:outDates, columns:outCols };
+  }
+
+  function toPairs(dates, values){
+    var arr = [];
+    if (!dates || !values) return arr;
+    for (var i = 0; i < dates.length; i++){
+      var v = values[i];
+      if (v === null || v === undefined) continue;
+      arr.push([new Date(String(dates[i]) + 'T00:00:00').getTime(), v]);
+    }
+    return arr;
+  }
+
+  function aggregatePairs(pairs, mode){
+    if (mode === 'day' || !pairs.length) return pairs;
+    var buckets = {};
+    pairs.forEach(function(p){
+      var d = new Date(p[0]);
+      var key;
+      if (mode === 'week'){
+        var monday = new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7));
+        key = 'w' + monday.getTime();
+      } else {
+        key = 'm' + d.getFullYear() + '-' + d.getMonth();
+      }
+      buckets[key] = p;
+    });
+    return Object.keys(buckets).map(function(k){ return buckets[k]; })
+      .sort(function(a, b){ return a[0] - b[0]; });
+  }
+
+  /* ---------------- 债券图表 ---------------- */
+  function renderBondChart(key){
+    if (!window.echarts) return;
+
+    if (key === 'cn'){
+      var c = initChart('cn', 'chartCnBond');
+      var agg = aggregateCategory(BHC.dates || [], [BHC.y3m || [], BHC.y10 || [], BHC.y30 || []], chartModes.cn);
+      var o = baseOption();
+      o.xAxis.data = agg.dates;
+      o.yAxis.axisLabel.formatter = '{value}%';
+      o.series = [
+        lineSeries('中债 3M', agg.columns[0], '#5b9cf5'),
+        lineSeries('中债 10Y', agg.columns[1], '#e2b45a'),
+        lineSeries('中债 30Y', agg.columns[2], '#f05252')
+      ];
+      appendMA(o.series, agg.columns[1], 0);
+      o.tooltip.valueFormatter = function(v){ return v == null ? '-' : v + '%'; };
+      c.setOption(o, true);
+      return;
+    }
+
+    if (key === 'us'){
+      var c2 = initChart('us', 'chartUsBond');
+      var agg2 = aggregateCategory(BHU.dates || [], [BHU.m2 || [], BHU.y10 || [], BHU.y30 || []], chartModes.us);
+      var o2 = baseOption();
+      o2.xAxis.data = agg2.dates;
+      o2.yAxis.axisLabel.formatter = '{value}%';
+      o2.series = [
+        lineSeries('美债 2M', agg2.columns[0], '#5b9cf5'),
+        lineSeries('美债 10Y', agg2.columns[1], '#e2b45a'),
+        lineSeries('美债 30Y', agg2.columns[2], '#f05252')
+      ];
+      appendMA(o2.series, agg2.columns[1], 0);
+      o2.tooltip.valueFormatter = function(v){ return v == null ? '-' : v + '%'; };
+      c2.setOption(o2, true);
+      return;
+    }
+
+    var c3 = initChart('compare', 'chartCompare');
+    var agg3 = aggregateCategory(BHP.dates || [], [BHP.cn10 || [], BHP.us10 || [], BHP.spread || []], chartModes.compare);
+    var o3 = baseOption();
+    o3.xAxis.data = agg3.dates;
+    o3.yAxis = [
+      { type:'value', scale:true, name:'收益率 %', nameTextStyle:{ color:AXIS, fontSize:10 },
+        axisLabel:{ color:AXIS, fontSize:10.5, formatter:'{value}%' },
+        splitLine:{ lineStyle:{ color:GRID } } },
+      { type:'value', scale:true, name:'利差 %', nameTextStyle:{ color:AXIS, fontSize:10 },
+        axisLabel:{ color:AXIS, fontSize:10.5, formatter:'{value}%' },
+        splitLine:{ show:false } }
+    ];
+    o3.series = [
+      lineSeries('中债 10Y', agg3.columns[0], '#f05252'),
+      lineSeries('美债 10Y', agg3.columns[1], '#e2b45a'),
+      lineSeries('中美 10Y 利差', agg3.columns[2], '#22c55e', 1)
+    ];
+    appendMA(o3.series, agg3.columns[0], 0);
+    o3.tooltip.valueFormatter = function(v){ return v == null ? '-' : v + '%'; };
+    c3.setOption(o3, true);
+  }
+
+  function renderSpreadChart(){
+    if (!window.echarts) return;
+    var c = initChart('spreads', 'chartSpreads');
+    var agg = aggregateCategory(BHS.dates || [],
+      [BHS.cn_10_1 || [], BHS.cn_10_2 || [], BHS.us_10_2 || [], BHS.us_10_3 || []],
+      chartModes.spreads);
+    var o = baseOption();
+    o.xAxis.data = agg.dates;
+    o.yAxis.axisLabel.formatter = '{value}%';
+    o.series = [
+      lineSeries('中债 10Y-1Y', agg.columns[0], '#5b9cf5'),
+      lineSeries('中债 10Y-2Y', agg.columns[1], '#e2b45a'),
+      lineSeries('美债 10Y-2Y', agg.columns[2], '#f05252'),
+      lineSeries('美债 10Y-3M', agg.columns[3], '#22c55e')
+    ];
+    appendMA(o.series, agg.columns[1], 0);
+    o.tooltip.valueFormatter = function(v){ return v == null ? '-' : Number(v).toFixed(3) + '%'; };
+    c.setOption(o, true);
+  }
+
+  function renderRealChart(){
+    if (!window.echarts) return;
+    var c = initChart('real', 'chartReal');
+    var agg = aggregateCategory(BHR.dates || [], [BHR.cn || [], BHR.us || []], chartModes.real);
+    var o = baseOption();
+    o.xAxis.data = agg.dates;
+    o.yAxis.axisLabel.formatter = '{value}%';
+    o.series = [
+      lineSeries('中国实际利率', agg.columns[0], '#5b9cf5'),
+      lineSeries('美国实际利率', agg.columns[1], '#e2b45a')
+    ];
+    o.series[0].markLine = {
+      silent:true, symbol:'none',
+      lineStyle:{ color:'rgba(148,163,184,.45)', type:'dashed' },
+      data:[{ yAxis:0 }]
+    };
+    appendMA(o.series, agg.columns[0], 0);
+    o.tooltip.valueFormatter = function(v){ return v == null ? '-' : Number(v).toFixed(2) + '%'; };
+    c.setOption(o, true);
+  }
+
+  function renderForwardChart(){
+    if (!window.echarts) return;
+    var c = initChart('forward', 'chartForward');
+    var agg = aggregateCategory(BHF.dates || [],
+      [BHF.cn_1y1y || [], BHF.us_2y8y || [], BHF.policy_prob || []],
+      chartModes.forward);
+    var o = baseOption();
+    o.xAxis.data = agg.dates;
+    o.legend.type = 'scroll';
+    o.grid = { left:66, right:72, top:44, bottom:62 };
+    o.yAxis = [
+      { type:'value', scale:true, name:'远期利率 %', nameTextStyle:{ color:AXIS, fontSize:10 },
+        axisLabel:{ color:AXIS, fontSize:10.5, formatter:'{value}%' },
+        splitLine:{ lineStyle:{ color:GRID } } },
+      { type:'value', min:-100, max:100, name:'概率 %', nameTextStyle:{ color:AXIS, fontSize:10 },
+        axisLabel:{ color:AXIS, fontSize:10.5, formatter:'{value}%' },
+        splitLine:{ show:false } }
+    ];
+    o.series = [
+      lineSeries('中债 1Y远期1Y', agg.columns[0], '#5b9cf5'),
+      lineSeries('美债 2Y远期8Y', agg.columns[1], '#e2b45a'),
+      lineSeries('隐含政策概率（+加息/−降息）', agg.columns[2], '#f05252', 1)
+    ];
+    o.series[2].lineStyle.type = 'dashed';
+    appendMA(o.series, agg.columns[0], 0);
+    o.tooltip.valueFormatter = function(v){ return v == null ? '-' : Number(v).toFixed(2) + '%'; };
+    c.setOption(o, true);
+  }
+
+  function alignTwo(datesA, valuesA, datesB, valuesB){
+    var mapA = {}, mapB = {}, all = {};
+    (datesA || []).forEach(function(d, i){ mapA[d] = valuesA[i]; all[d] = 1; });
+    (datesB || []).forEach(function(d, i){ mapB[d] = valuesB[i]; all[d] = 1; });
+    var dates = Object.keys(all).sort();
+    var outA = [], outB = [], lastA = null, lastB = null;
+    dates.forEach(function(d){
+      if (mapA[d] !== undefined) lastA = mapA[d];
+      if (mapB[d] !== undefined) lastB = mapB[d];
+      outA.push(lastA === undefined ? null : lastA);
+      outB.push(lastB === undefined ? null : lastB);
+    });
+    return { dates:dates, a:outA, b:outB };
+  }
+
+  function renderBondEtfChart(key){
+    if (!window.echarts) return;
+    var isCn = key === 'bondCnEtf';
+    var yieldDates = isCn ? (BHC.dates || []) : (BHU.dates || []);
+    var yieldValues = isCn ? (BHC.y10 || []) : (BHU.y10 || []);
+    var etfHist = isCn ? BCEH : BUEH;
+    var etfName = isCn ? ('十年国债ETF ' + (BCE.code || '')) : 'IEF 美债ETF';
+    var aligned = alignTwo(yieldDates, yieldValues, etfHist.dates || [], etfHist.close || []);
+    var agg = aggregateCategory(aligned.dates, [aligned.a, aligned.b], chartModes[key]);
+    var c = initChart(key, isCn ? 'chartBondCnEtf' : 'chartBondUsEtf');
+    var o = baseOption();
+    o.xAxis.data = agg.dates;
+    o.yAxis = [
+      { type:'value', scale:true, name:'收益率 %', nameTextStyle:{ color:AXIS, fontSize:10 },
+        axisLabel:{ color:AXIS, fontSize:10.5, formatter:'{value}%' }, splitLine:{ lineStyle:{ color:GRID } } },
+      { type:'value', scale:true, name:'价格', nameTextStyle:{ color:AXIS, fontSize:10 },
+        axisLabel:{ color:AXIS, fontSize:10.5 }, splitLine:{ show:false } }
+    ];
+    o.series = [
+      lineSeries(isCn ? '中债 10Y' : '美债 10Y', agg.columns[0], '#f05252', 0),
+      lineSeries(etfName, agg.columns[1], '#5b9cf5', 1)
+    ];
+    appendMA(o.series, agg.columns[1], 1);
+    o.tooltip.formatter = function(ps){
+      if (!ps || !ps.length) return '';
+      var head = ps[0].axisValueLabel || '';
+      var lines = ps.map(function(p){
+        var v = p.value;
+        var nm = p.seriesName || '';
+        var txt = (v === null || v === undefined || isNaN(v)) ? '-'
+          : (nm === '中债 10Y' || nm === '美债 10Y' ? Number(v).toFixed(3) + '%' : Number(v).toFixed(3));
+        return p.marker + nm + '：' + txt;
+      });
+      return head + '<br>' + lines.join('<br>');
+    };
+    c.setOption(o, true);
+  }
+
+  function renderDollarIndexChart(){
+    if (!window.echarts) return;
+    var agg = aggregateCategory(DXH.dates || [], [DXH.close || []], chartModes.dx);
+    var c = initChart('dx', 'chartDollarIndex');
+    var o = baseOption();
+    o.xAxis.data = agg.dates;
+    o.yAxis.axisLabel.formatter = function(v){ return Number(v).toFixed(1); };
+    o.series = [ lineSeries('美元指数', agg.columns[0], '#e2b45a', 0) ];
+    o.series[0].areaStyle = { color:'rgba(226,180,90,.08)' };
+    appendMA(o.series, agg.columns[0], 0);
+    o.tooltip.valueFormatter = function(v){ return v == null ? '-' : Number(v).toFixed(2); };
+    c.setOption(o, true);
+  }
+
+  function renderBondCharts(){
+    renderBondChart('cn');
+    renderBondChart('us');
+    renderBondChart('compare');
+    renderDollarIndexChart();
+    renderSpreadChart();
+    renderRealChart();
+    renderForwardChart();
+    renderBondEtfChart('bondCnEtf');
+    renderBondEtfChart('bondUsEtf');
+  }
+
+  /* ---------------- 黄金图表 ---------------- */
+  var GOLD_PAIRS = toPairs(GH.dates, GH.close);
+  var ETF_PAIRS = toPairs(EH.dates, EH.nav);
+  var goldZoomInit = false; // 首次渲染默认展示近一年，之后保留用户缩放窗口
+  var fedNfZoomInit = false;
+
+  function timeAxisOption(){
+    return {
+      backgroundColor:'transparent',
+      tooltip:{
+        trigger:'axis',
+        backgroundColor:'rgba(13,20,31,.94)',
+        borderColor:'rgba(148,163,184,.28)',
+        textStyle:{ color:'#dbe5f3', fontSize:12 },
+        axisPointer:{ type:'cross', lineStyle:{ color:'rgba(148,163,184,.4)' } }
+      },
+      grid:{ left:64, right:34, top:24, bottom:64 },
+      xAxis:{
+        type:'time',
+        axisLine:{ lineStyle:{ color:GRID } }, axisTick:{ show:false },
+        axisLabel:{ color:AXIS, fontSize:10.5, hideOverlap:true,
+          formatter:function(v){
+            var d = new Date(v);
+            return String(d.getFullYear()).slice(2) + '-' + ('0' + (d.getMonth() + 1)).slice(-2);
+          } },
+        splitLine:{ show:false }
+      },
+      yAxis:{
+        type:'value', scale:true,
+        axisLabel:{ color:AXIS, fontSize:10.5 },
+        splitLine:{ lineStyle:{ color:GRID } }
+      },
+      dataZoom:[
+        { type:'inside', start:0, end:100 },
+        { type:'slider', height:16, bottom:12, start:0, end:100,
+          borderColor:'transparent', backgroundColor:'rgba(148,163,184,.08)',
+          fillerColor:'rgba(226,180,90,.18)', handleStyle:{ color:'#e2b45a' },
+          textStyle:{ color:AXIS, fontSize:10 } }
+      ]
+    };
+  }
+
+  function renderGoldCombo(){
+    if (!window.echarts) return;
+    var c = initChart('goldCombo', 'chartGoldCombo');
+    var o = timeAxisOption();
+    o.legend = { top:6, right:12, textStyle:{ color:'#93a3ba', fontSize:11 }, itemWidth:14, itemHeight:8, icon:'roundRect' };
+    o.grid = { left:70, right:70, top:44, bottom:64 };
+    o.yAxis = [
+      { type:'value', scale:true, name:'美元/盎司', nameTextStyle:{ color:AXIS, fontSize:10 },
+        axisLabel:{ color:AXIS, fontSize:10.5, formatter:function(v){ return '$' + Number(v).toFixed(0); } },
+        splitLine:{ lineStyle:{ color:GRID } } },
+      { type:'value', scale:true, name:'元', nameTextStyle:{ color:AXIS, fontSize:10 },
+        axisLabel:{ color:AXIS, fontSize:10.5 }, splitLine:{ show:false } }
+    ];
+    var goldData = aggregatePairs(GOLD_PAIRS, chartModes.goldCombo);
+    o.series = [
+      { name:'COMEX 黄金', type:'line', smooth:true, showSymbol:false, yAxisIndex:0,
+        data:goldData,
+        lineStyle:{ width:1.8, color:'#e2b45a' }, itemStyle:{ color:'#e2b45a' },
+        areaStyle:{ color:'rgba(226,180,90,.08)' } },
+      { name:ETF.code || '黄金股ETF', type:'line', smooth:true, showSymbol:false, yAxisIndex:1,
+        data:aggregatePairs(ETF_PAIRS, chartModes.goldCombo),
+        lineStyle:{ width:1.8, color:'#5b9cf5' }, itemStyle:{ color:'#5b9cf5' } }
+    ];
+    MA_DEFS.forEach(function(d){
+      o.series.push({
+        name:'MA' + d.period, type:'line', data:maPairs(goldData, d.period),
+        smooth:true, showSymbol:false, yAxisIndex:0,
+        lineStyle:{ width:1, color:d.color, type:d.type, opacity:.85 },
+        itemStyle:{ color:d.color }
+      });
+    });
+    o.tooltip.formatter = function(ps){
+      if (!ps || !ps.length) return '';
+      var head = ps[0].axisValueLabel || '';
+      var lines = ps.map(function(p){
+        var v = p.value && p.value[1];
+        var nm = p.seriesName || '';
+        var txt = (v === null || v === undefined || isNaN(v)) ? '-'
+          : (nm.indexOf('MA') === 0 ? Number(v).toFixed(2)
+            : (nm === 'COMEX 黄金' ? '$' + Number(v).toFixed(2) : Number(v).toFixed(4)));
+        return p.marker + nm + '：' + txt;
+      });
+      return head + '<br>' + lines.join('<br>');
+    };
+    // 默认展示近一年：首次渲染按数据范围换算窗口，后续保留用户当前缩放
+    if (goldData && goldData.length){
+      var prevDz = {};
+      try {
+        var _opt = c.getOption();
+        if (_opt && _opt.dataZoom && _opt.dataZoom[0]) prevDz = _opt.dataZoom[0];
+      } catch (e) { /* 首次渲染实例尚无 option */ }
+      var zs, ze;
+      if (goldZoomInit && prevDz.start != null){
+        zs = prevDz.start; ze = prevDz.end;
+      } else {
+        var zFirst = goldData[0][0], zLast = goldData[goldData.length - 1][0];
+        var zRange = zLast - zFirst;
+        var zWinStart = Math.max(zFirst, zLast - 365 * 24 * 3600 * 1000);
+        zs = zRange > 0 ? ((zWinStart - zFirst) / zRange) * 100 : 0;
+        ze = 100;
+        goldZoomInit = true;
+      }
+      o.dataZoom.forEach(function(dz){ dz.start = zs; dz.end = ze; });
+    }
+    c.setOption(o, true);
+  }
+
+  function renderFedNonferrousChart(){
+    if (!window.echarts) return;
+    var aligned = alignTwo(FEDH.dates || [], FEDH.target || [], NFH.dates || [], NFH.close || []);
+    var agg = aggregateCategory(aligned.dates, [aligned.a, aligned.b], chartModes.fedNonferrous);
+    var c = initChart('fedNonferrous', 'chartFedNonferrous');
+    var o = baseOption();
+    o.xAxis.data = agg.dates;
+    o.grid = { left:66, right:64, top:44, bottom:64 };
+    o.yAxis = [
+      { type:'value', scale:true, name:'联邦基金利率 %', nameTextStyle:{ color:AXIS, fontSize:10 },
+        axisLabel:{ color:AXIS, fontSize:10.5, formatter:'{value}%' }, splitLine:{ lineStyle:{ color:GRID } } },
+      { type:'value', scale:true, name:'元', nameTextStyle:{ color:AXIS, fontSize:10 },
+        axisLabel:{ color:AXIS, fontSize:10.5 }, splitLine:{ show:false } }
+    ];
+    var nfName = (NF.name || '有色金属ETF') + (NF.code ? (' ' + NF.code) : '');
+    o.series = [
+      lineSeries('联邦基金利率', agg.columns[0], '#f05252', 0),
+      lineSeries(nfName, agg.columns[1], '#5b9cf5', 1)
+    ];
+    appendMA(o.series, agg.columns[1], 1);
+    o.tooltip.formatter = function(ps){
+      if (!ps || !ps.length) return '';
+      var head = ps[0].axisValueLabel || '';
+      var lines = ps.map(function(p){
+        var v = p.value;
+        var nm = p.seriesName || '';
+        var txt = (v === null || v === undefined || isNaN(v)) ? '-'
+          : (nm === '联邦基金利率' ? Number(v).toFixed(2) + '%' : Number(v).toFixed(3));
+        return p.marker + nm + '：' + txt;
+      });
+      return head + '<br>' + lines.join('<br>');
+    };
+    // 默认展示近一年：首次渲染按数据范围换算窗口，后续保留用户当前缩放
+    if (agg.dates && agg.dates.length){
+      var prevDz = {};
+      try { var _opt = c.getOption(); if (_opt && _opt.dataZoom && _opt.dataZoom[0]) prevDz = _opt.dataZoom[0]; } catch (e) {}
+      var zs, ze;
+      if (fedNfZoomInit && prevDz.start != null){
+        zs = prevDz.start; ze = prevDz.end;
+      } else {
+        var dList = agg.dates;
+        var lastTs = new Date(String(dList[dList.length - 1]) + 'T00:00:00').getTime();
+        var cutoff = lastTs - 365 * 24 * 3600 * 1000;
+        var zIdx = 0;
+        for (var zi = 0; zi < dList.length; zi++){
+          if (new Date(String(dList[zi]) + 'T00:00:00').getTime() >= cutoff){ zIdx = zi; break; }
+        }
+        zs = dList.length > 1 ? (zIdx / (dList.length - 1)) * 100 : 0;
+        ze = 100;
+        fedNfZoomInit = true;
+      }
+      o.dataZoom.forEach(function(dz){ dz.start = zs; dz.end = ze; });
+    }
+    c.setOption(o, true);
+  }
+
+  function renderGoldCharts(){
+    renderGoldCombo();
+    renderFedNonferrousChart();
+  }
+
+  /* ---------------- A股资金流向 ---------------- */
+  function etfActionKey(item){
+    if (!item) return null;
+    if (item.ma20 == null || item.ma60 == null) return 'hold';
+    if (item.price > item.ma20 && item.ma20 > item.ma60) return 'buy';
+    if (item.price < item.ma20 && item.ma20 < item.ma60) return 'sell';
+    return 'hold';
+  }
+
+  function renderAshareSignals(){
+    var erpText = AERP.zone
+      ? ('ERP ' + (AERP.zone === '高' ? '偏高（股票便宜）' : AERP.zone === '低' ? '偏低（股票偏贵）' : '中性'))
+      : 'ERP --';
+    var southText = ASOUTH.trend ? ('南向资金' + ASOUTH.trend) : '南向资金 --';
+    $('ashareMarketTags').innerHTML = [erpText, southText].map(function(t){
+      return '<span class="market-tag">' + t + '</span>';
+    }).join('');
+
+    var counts = { buy:0, hold:0, sell:0 };
+    var html = '';
+    AETFS.forEach(function(item){
+      var key = etfActionKey(item);
+      var text = key === 'buy' ? '买入' : key === 'sell' ? '卖出' : '持有';
+      if (key) counts[key] += 1;
+      var chg = (item.chg20 == null) ? '--' : ((item.chg20 > 0 ? '+' : '') + Number(item.chg20).toFixed(2) + '%');
+      html += '<div class="industry-card">'
+        + '<div class="ind-name" title="' + item.name + '">' + item.name + '</div>'
+        + '<div class="ind-code">' + item.code + '</div>'
+        + '<div class="ind-action ' + key + '">' + text + '</div>'
+        + '<div class="ind-chg">20日 ' + chg + '</div>'
+        + '</div>';
+    });
+    $('industryGrid').innerHTML = html;
+
+    var total = counts.buy + counts.hold + counts.sell;
+    var summary;
+    if (!total){
+      summary = '<span class="dim">数据不足，暂无法判断</span>';
+    } else {
+      var tone = counts.buy > counts.sell ? '行业轮动偏多'
+        : counts.sell > counts.buy ? '行业轮动偏空' : '行业轮动分化';
+      summary = '<span>买入 ' + counts.buy + ' 个</span><span class="arrow">·</span>'
+        + '<span>持有 ' + counts.hold + ' 个</span><span class="arrow">·</span>'
+        + '<span>卖出 ' + counts.sell + ' 个</span>'
+        + '<span class="arrow">→</span><span class="result">' + tone + '</span>';
+    }
+    $('ashareSignalSummary').innerHTML = summary;
+  }
+
+  function renderErpChart(){
+    if (!window.echarts) return;
+    var c = initChart('erp', 'chartErp');
+    var agg = aggregateCategory(AERP_H.dates || [], [AERP_H.erp || []], 'day');
+    var o = baseOption();
+    o.xAxis.data = agg.dates;
+    o.xAxis.axisLabel.formatter = function(v){ return v ? String(v).slice(2, 7) : ''; };
+    o.yAxis.axisLabel.formatter = '{value}%';
+    o.series = [{
+      name:'ERP', type:'line', data:agg.columns[0], smooth:true, showSymbol:false,
+      connectNulls:true,
+      lineStyle:{ width:1.8, color:'#e2b45a' }, itemStyle:{ color:'#e2b45a' },
+      areaStyle:{ color:'rgba(226,180,90,.10)' },
+      markLine:{ silent:true, symbol:'none', lineStyle:{ color:'rgba(148,163,184,.45)', type:'dashed' }, data:[{ yAxis:0 }] }
+    }];
+    appendMA(o.series, agg.columns[0], 0);
+    o.tooltip.valueFormatter = function(v){ return v == null ? '-' : Number(v).toFixed(2) + '%'; };
+    c.setOption(o, true);
+  }
+
+  function renderFundChart(){
+    if (!window.echarts) return;
+    var c = initChart('fund', 'chartFund');
+    var months = AFUND_H.months || [];
+    var o = baseOption();
+    o.xAxis.data = months;
+    o.xAxis.axisLabel.formatter = function(v){ return v ? String(v).slice(2) : ''; };
+    o.yAxis.axisLabel.formatter = '{value}';
+    o.yAxis.name = '亿份';
+    o.yAxis.nameTextStyle = { color:AXIS, fontSize:10 };
+    o.series = [
+      { name:'偏股基金', type:'bar', data:AFUND_H.equity || [], barWidth:'34%',
+        itemStyle:{ color:'rgba(240,82,82,.62)', borderRadius:2 } },
+      { name:'固收基金', type:'bar', data:AFUND_H.bond || [], barWidth:'34%',
+        itemStyle:{ color:'rgba(91,156,245,.55)', borderRadius:2 } }
+    ];
+    appendMA(o.series, AFUND_H.equity || [], 0);
+    c.setOption(o, true);
+  }
+
+  function buildEtfPanels(){
+    var grid = $('ashareCharts');
+    if (!grid || grid.dataset.built === '1') return;
+    var html = '';
+    AETFS.forEach(function(item, i){
+      html += '<section class="panel chart-panel" id="panelEtf' + i + '">'
+        + '<div class="chart-head"><h3>' + item.name + ' ' + item.code
+        + ' 走势（前复权 · 收盘价 + MA5 / MA20 / MA60）</h3></div>'
+        + '<div class="chart" id="chartEtf' + i + '"></div>'
+        + '</section>';
+    });
+    grid.insertAdjacentHTML('beforeend', html);
+    grid.dataset.built = '1';
+  }
+
+  function buildChartNav(){
+    var nav = $('chartNav');
+    if (!nav || nav.dataset.built === '1') return;
+    var items = [
+      { id:'panelErp', label:'ERP' },
+      { id:'panelFund', label:'新发基金' }
+    ];
+    AETFS.forEach(function(item, i){ items.push({ id:'panelEtf' + i, label:item.name }); });
+    nav.innerHTML = items.map(function(it){
+      return '<button class="nav-btn" data-target="' + it.id + '">' + it.label + '</button>';
+    }).join('');
+    nav.querySelectorAll('.nav-btn').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var el = $(btn.dataset.target);
+        if (!el) return;
+        nav.querySelectorAll('.nav-btn').forEach(function(b){ b.classList.toggle('active', b === btn); });
+        el.scrollIntoView({ behavior:'smooth', block:'start' });
+        el.classList.add('flash');
+        setTimeout(function(){ el.classList.remove('flash'); }, 1400);
+      });
+    });
+    nav.dataset.built = '1';
+  }
+
+  function renderEtfChart(i){
+    if (!window.echarts) return;
+    var item = AETFS[i];
+    if (!item || !item.history) return;
+    var h = item.history;
+    var agg = aggregateCategory(h.dates || [], [h.close || []], 'day');
+    var c = initChart('etf' + i, 'chartEtf' + i);
+    var o = baseOption();
+    o.xAxis.data = agg.dates;
+    o.series = [ lineSeries('收盘价', agg.columns[0], '#e2b45a') ];
+    appendMA(o.series, agg.columns[0], 0);
+    o.tooltip.valueFormatter = function(v){ return v == null ? '-' : Number(v).toFixed(3); };
+    c.setOption(o, true);
+  }
+
+  function renderAshareCharts(){
+    renderErpChart();
+    renderFundChart();
+    buildEtfPanels();
+    buildChartNav();
+    AETFS.forEach(function(_, i){ renderEtfChart(i); });
+  }
+
+  /* ---------------- 债券判断（仅结论，不展示数值） ---------------- */
+  function seriesChange(values, back){
+    if (!values || !values.length) return null;
+    var last = -1;
+    for (var i = values.length - 1; i >= 0; i--){
+      if (values[i] !== null && values[i] !== undefined){ last = i; break; }
+    }
+    if (last < 0) return null;
+    var cnt = 0;
+    for (var j = last - 1; j >= 0; j--){
+      if (values[j] !== null && values[j] !== undefined){
+        cnt++;
+        if (cnt >= back) return values[last] - values[j];
+      }
+    }
+    return null;
+  }
+
+  function rateKeyOf(values){
+    var chg = seriesChange(values || [], 20);
+    if (chg === null) return null;
+    if (chg > 0.05) return 'up';
+    if (chg < -0.05) return 'down';
+    return 'flat';
+  }
+
+  function priceKeyOf(values, rateKey){
+    var chg = seriesChange(values || [], 20);
+    if (chg === null){
+      if (rateKey === 'down') return 'up';
+      if (rateKey === 'up') return 'down';
+      return null;
+    }
+    return chg >= 0 ? 'up' : 'down';
+  }
+
+  function renderBondSignals(){
+    var policyKey = POLICY.direction === '加息' ? 'hike' : (POLICY.direction === '降息' ? 'cut' : null);
+    var cnKey = rateKeyOf(BHC.y10);
+    var usKey = rateKeyOf(BHU.y10);
+    var cnPriceKey = priceKeyOf(BCEH.close, cnKey);
+    var usPriceKey = priceKeyOf(BUEH.close, usKey);
+
+    var score = 0;
+    if (policyKey === 'cut') score += 1;
+    else if (policyKey === 'hike') score -= 1;
+    if (cnKey === 'down') score += 1;
+    else if (cnKey === 'up') score -= 1;
+    if (usKey === 'down') score += 1;
+    else if (usKey === 'up') score -= 1;
+
+    var impactKey = score >= 1 ? 'bull' : (score <= -1 ? 'bear' : 'flat');
+    var stateMap = { policy: policyKey, cnrate: cnKey, usrate: usKey, cnprice: cnPriceKey, usprice: usPriceKey };
+
+    document.querySelectorAll('#view-bond .signal-opt').forEach(function(el){
+      el.classList.toggle('active', stateMap[el.dataset.key] === el.dataset.value);
+    });
+
+    var rateText = { up:'上行', down:'下行', flat:'走平' };
+    var parts = [];
+    if (policyKey) parts.push(policyKey === 'hike' ? '美元加息预期' : '美元降息预期');
+    if (cnKey) parts.push('人民币国债利率' + rateText[cnKey]);
+    if (usKey) parts.push('美债利率' + rateText[usKey]);
+    if (cnPriceKey) parts.push('人民币国债价格' + (cnPriceKey === 'up' ? '上升' : '下降'));
+    if (usPriceKey) parts.push('美债价格' + (usPriceKey === 'up' ? '上升' : '下降'));
+
+    var impactText = impactKey === 'bull' ? '利率债偏多（长久期占优）'
+      : impactKey === 'bear' ? '利率债偏空（短久期防御）' : '利率债中性';
+
+    var html = '';
+    if (!parts.length){
+      html = '<span class="dim">数据不足，暂无法判断</span>';
+    } else {
+      html = parts.map(function(t){ return '<span>' + t + '</span>'; }).join('<span class="arrow">·</span>');
+      html += '<span class="arrow">→</span><span class="result">' + impactText + '</span>';
+    }
+    $('bondSignalSummary').innerHTML = html;
+  }
+
+  function renderGoldPage(){
+    var html = '';
+    html += metric('国际金价', '$' + val(GOLD.price, 1), 'COMEX · ' + (GOLD.date || '--'), 'gold');
+    html += metric('金价单日涨跌', pct(GOLD.chg_pct), '较前一交易日', cls(GOLD.chg_pct));
+    $('goldMetrics').innerHTML = html;
+  }
+
+  /* ---------------- 日/周/月切换 ---------------- */
+  document.querySelectorAll('.seg[data-chart]').forEach(function(seg){
+    seg.querySelectorAll('.seg-btn').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var key = seg.dataset.chart;
+        chartModes[key] = btn.dataset.mode;
+        seg.querySelectorAll('.seg-btn').forEach(function(b){ b.classList.toggle('active', b === btn); });
+        if (key === 'goldCombo') renderGoldCombo();
+        else if (key === 'fedNonferrous') renderFedNonferrousChart();
+        else if (key === 'dx') renderDollarIndexChart();
+        else if (key === 'spreads') renderSpreadChart();
+        else if (key === 'real') renderRealChart();
+        else if (key === 'forward') renderForwardChart();
+        else if (key === 'bondCnEtf' || key === 'bondUsEtf') renderBondEtfChart(key);
+        else renderBondChart(key);
+      });
+    });
+  });
+
+  /* ---------------- Tab 切换 ---------------- */
+  document.querySelectorAll('.tab').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var name = btn.dataset.view;
+      document.querySelectorAll('.tab').forEach(function(b){ b.classList.toggle('active', b === btn); });
+      document.querySelectorAll('.view').forEach(function(v){
+        v.classList.toggle('active', v.id === 'view-' + name);
+      });
+      if (name === 'bond') renderBondCharts();
+      if (name === 'ashare') renderAshareCharts();
+      if (name === 'gold') renderGoldCharts();
+      if (name === 'cycle') renderCyclePage();
+      setTimeout(resizeCharts, 30);
+    });
+  });
+
+  function resizeCharts(){
+    Object.keys(charts).forEach(function(k){ if(charts[k]) charts[k].resize(); });
+  }
+  window.addEventListener('resize', resizeCharts);
+
+  /* ---------------- 启动 ---------------- */
+  renderHome();
+  renderBondSignals();
+  renderAshareSignals();
+  renderGoldPage();
+  renderCyclePage();
+  applyEvent();
+})();
+</script>
+</body>
+</html>

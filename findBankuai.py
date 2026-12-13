@@ -1,5 +1,6 @@
 import akshare as ak
 import pandas as pd
+from excel_io import save_excel
 import datetime
 import time
 
@@ -19,7 +20,7 @@ def analyze_concept(filename):
     
     try:
         # 读取概念板块列表
-        df_concept_list = pd.read_csv(filename)
+        df_concept_list = pd.read_excel(filename, dtype=str)
         df_concept = df_concept_list[['code', 'name']]
         
         # 初始化结果DataFrame
@@ -95,10 +96,10 @@ def analyze_concept(filename):
                 print(f"处理 {row['code']} 时出错: {e}")
                 continue
         
-        # 输出结果到以当天日期命名的csv文件
+        # 输出结果到以当天日期命名的xlsx文件
         print(dfResult)
-        file_name = f"{END_DATE}_concept.csv"
-        dfResult.to_csv(file_name, encoding="utf-8-sig", index=False)
+        file_name = f"{END_DATE}_concept.xlsx"
+        save_excel(dfResult, file_name)
         print(f"结果已保存到 {file_name}")
         
     except Exception as e:
@@ -111,7 +112,7 @@ def analyze_concept(filename):
 def main():
     """主函数"""
     # 分析概念板块数据
-    analyze_concept('concept_ths_list.csv')
+    analyze_concept('concept_ths_list.xlsx')
 
 
 if __name__ == '__main__':

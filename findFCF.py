@@ -28,9 +28,9 @@
         不属于维持经营的资本开支, 扣除会扭曲主业造血能力 -> 不调整
 
 本脚本功能:
-    读取股票列表 csv (默认 stock_A_list.csv) -> 逐个公司拉取现金流量表(东财) ->
+    读取股票列表 (默认 stock_A_list.xlsx) -> 逐个公司拉取现金流量表(东财) ->
     计算最近 n_years 个完整会计年度(从2026年往前: 2025/2024/2023/2022/2021)的年度 FCF ->
-    连续 n_years 年 FCF 均为正值的公司写入输出 csv (默认 stock_FCF_list.csv)。
+    连续 n_years 年 FCF 均为正值的公司写入输出 xlsx (默认 stock_FCF_list.xlsx)。
 
     输出csv除各年FCF外, 还包含"平均增长率(%)": 近5个年度FCF的复合增长率(CAGR),
     即 (FCF末年/FCF首年)^(1/(年数-1)) - 1, 比同比增速的算术平均更稳健(不受中间年份波动和低基数影响)。
@@ -43,6 +43,7 @@
 """
 
 import pandas as pd
+from excel_io import save_excel
 import akshare as ak
 import sys, os
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -174,8 +175,8 @@ def check_fcf_positive(code_plain, name, n_years=N_YEARS):
 # ============================================================
 # 主流程: 读取csv -> 多线程逐个计算 -> 输出csv
 # ============================================================
-def run_fcf_screen(csv_path=os.path.join(BASE_DIR, 'stock_A_list.csv'),
-                   output_csv=os.path.join(BASE_DIR, 'stock_FCF_list.csv'),
+def run_fcf_screen(csv_path=os.path.join(BASE_DIR, 'stock_A_list.xlsx'),
+                   output_csv=os.path.join(BASE_DIR, 'stock_FCF_list.xlsx'),
                    n_years=N_YEARS, max_workers=MAX_WORKERS):
     """
     从 csv_path 读取股票列表（列: 代码/名称，代码带 sh/sz/bj 前缀），
@@ -185,7 +186,7 @@ def run_fcf_screen(csv_path=os.path.join(BASE_DIR, 'stock_A_list.csv'),
     - bj 开头的北交所股票直接跳过不处理
     - 每 100 只落盘一次，防止长时间运行中断丢数据
     """
-    df_list = pd.read_csv(csv_path, encoding='utf-8-sig', dtype={'代码': str})
+    df_list = pd.read_excel(csv_path, dtype=str)
 
     # 组装任务列表（bj 开头的北交所股票直接跳过不处理）
     tasks = []
@@ -220,8 +221,8 @@ def run_fcf_screen(csv_path=os.path.join(BASE_DIR, 'stock_A_list.csv'),
 
             # 每 100 只落盘一次（先写临时文件再替换，避免中断产生损坏文件）
             if done % 100 == 0:
-                tmp = output_csv + '.tmp'
-                pd.DataFrame(results).to_csv(tmp, index=False, encoding='utf-8-sig')
+                tmp = output_csv + '.tmp.xlsx'
+                save_excel(pd.DataFrame(results), tmp)
                 os.replace(tmp, output_csv)
                 print(f'[checkpoint] 已完成 {done}/{total}，当前入选 {len(results)} 只，'
                       f'中间结果已写入 {output_csv}')
@@ -230,8 +231,8 @@ def run_fcf_screen(csv_path=os.path.join(BASE_DIR, 'stock_A_list.csv'),
     df_out = pd.DataFrame(results)
     if len(df_out) > 0:
         df_out = df_out.sort_values(f'{n_years}年FCF合计', ascending=False)
-    tmp = output_csv + '.tmp'
-    df_out.to_csv(tmp, index=False, encoding='utf-8-sig')
+    tmp = output_csv + '.tmp.xlsx'
+    save_excel(df_out, tmp)
     os.replace(tmp, output_csv)
 
     print(f'\n===== 全部完成，连续 {n_years} 年 FCF 为正的公司共 {len(df_out)} 家，'
