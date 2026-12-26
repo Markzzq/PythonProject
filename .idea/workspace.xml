@@ -4,40 +4,10 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="463b4e58-0917-4cc5-baa1-6a7160330996" name="更改" comment="1107更新 补充，优化代码">
+    <list default="true" id="463b4e58-0917-4cc5-baa1-6a7160330996" name="更改" comment="1213更新 补充，优化代码">
       <change afterPath="$PROJECT_DIR$/dist/monitorETF.exe" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.trae-html-share-packages/高阶指标对照分析.html.zip" beforeDir="false" afterPath="$PROJECT_DIR$/.trae-html-share-packages/高阶指标对照分析.html.zip" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Ashare.py" beforeDir="false" afterPath="$PROJECT_DIR$/Ashare.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Readme.md" beforeDir="false" afterPath="$PROJECT_DIR$/Readme.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/analyzeCoreETF_DayScore.py" beforeDir="false" afterPath="$PROJECT_DIR$/analyzeCoreETF_DayScore.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/analyzeCoreStock.py" beforeDir="false" afterPath="$PROJECT_DIR$/analyzeCoreStock.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/analyzeCoreStock_DayScore.py" beforeDir="false" afterPath="$PROJECT_DIR$/analyzeCoreStock_DayScore.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/bstock.py" beforeDir="false" afterPath="$PROJECT_DIR$/bstock.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/concept_ths_list.csv" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/conceptdayreview.py" beforeDir="false" afterPath="$PROJECT_DIR$/conceptdayreview.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/conceptreview.py" beforeDir="false" afterPath="$PROJECT_DIR$/conceptreview.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/etf_core_list.csv" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/etf_open_list.csv" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/findBankuai.py" beforeDir="false" afterPath="$PROJECT_DIR$/findBankuai.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/findBottomStock.py" beforeDir="false" afterPath="$PROJECT_DIR$/findBottomStock.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/findETF.py" beforeDir="false" afterPath="$PROJECT_DIR$/findETF.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/findFCF.py" beforeDir="false" afterPath="$PROJECT_DIR$/findFCF.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/findGoodStock.py" beforeDir="false" afterPath="$PROJECT_DIR$/findGoodStock.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/findMoneyflow.py" beforeDir="false" afterPath="$PROJECT_DIR$/findMoneyflow.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/findPE_TTM.py" beforeDir="false" afterPath="$PROJECT_DIR$/findPE_TTM.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/findStock.py" beforeDir="false" afterPath="$PROJECT_DIR$/findStock.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/findStockFinancial.py" beforeDir="false" afterPath="$PROJECT_DIR$/findStockFinancial.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/findTrend.py" beforeDir="false" afterPath="$PROJECT_DIR$/findTrend.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/quicksearch.py" beforeDir="false" afterPath="$PROJECT_DIR$/quicksearch.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/realtimeCoreETF.py" beforeDir="false" afterPath="$PROJECT_DIR$/realtimeCoreETF.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/stock_A_list.csv" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/stock_core_list.csv" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/test.py" beforeDir="false" afterPath="$PROJECT_DIR$/test.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/updateDatabase.py" beforeDir="false" afterPath="$PROJECT_DIR$/updateDatabase.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/update_etfData_to_mysql.py" beforeDir="false" afterPath="$PROJECT_DIR$/update_etfData_to_mysql.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/update_stockData_to_mysql.py" beforeDir="false" afterPath="$PROJECT_DIR$/update_stockData_to_mysql.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/utils.py" beforeDir="false" afterPath="$PROJECT_DIR$/utils.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -407,7 +377,15 @@
       <option name="project" value="LOCAL" />
       <updated>1792315133814</updated>
     </task>
-    <option name="localTasksCounter" value="26" />
+    <task id="LOCAL-00026" summary="1213更新 补充，优化代码">
+      <option name="closed" value="true" />
+      <created>1797146424486</created>
+      <option name="number" value="00026" />
+      <option name="presentableId" value="LOCAL-00026" />
+      <option name="project" value="LOCAL" />
+      <updated>1797146424486</updated>
+    </task>
+    <option name="localTasksCounter" value="27" />
     <servers />
   </component>
   <component name="Vcs.Log.Tabs.Properties">
@@ -446,7 +424,8 @@
     <MESSAGE value="1007更新 补充，优化代码" />
     <MESSAGE value="1018更新 补充，优化代码" />
     <MESSAGE value="1107更新 补充，优化代码" />
-    <option name="LAST_COMMIT_MESSAGE" value="1107更新 补充，优化代码" />
+    <MESSAGE value="1213更新 补充，优化代码" />
+    <option name="LAST_COMMIT_MESSAGE" value="1213更新 补充，优化代码" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>

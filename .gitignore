@@ -6,9 +6,8 @@ __pycache__/
 *.xlsx
 *.csv
 database_update/logs/
-dist/
+dist/monitorETF.exe
 pe_ttm_low_percentile
-monitorETF.exe
 .trae-html-share-packages/
 
 
